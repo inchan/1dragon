@@ -29,7 +29,7 @@ export class TikTokBusinessAdapter {
 		const baseUrl =
 			this.options.baseUrl ?? 'https://business-api.tiktok.com/open_api/v1.3/oauth2/authorize/'
 		const params = new URLSearchParams({
-			client_key: this.options.clientKey ?? 'snapvid-demo-client',
+			client_key: this.options.clientKey ?? '1dragon-demo-client',
 			response_type: 'code',
 			scope: 'video.upload',
 			redirect_uri: input.redirectUri,

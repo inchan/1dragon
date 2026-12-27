@@ -29,7 +29,7 @@ export class MetaGraphAdapter {
 	public getAuthorizationUrl(input: SocialAuthorizationInput): string {
 		const baseUrl = this.options.baseUrl ?? 'https://www.facebook.com/v20.0/dialog/oauth'
 		const params = new URLSearchParams({
-			client_id: this.options.appId ?? 'snapvid-demo-app',
+			client_id: this.options.appId ?? '1dragon-demo-app',
 			response_type: 'code',
 			scope: 'instagram_content_publish,pages_show_list',
 			redirect_uri: input.redirectUri,

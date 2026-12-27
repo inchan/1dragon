@@ -1,6 +1,6 @@
 import { createSign } from 'node:crypto'
-import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
+import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { config } from '../../shared/config.js'
 import { logger } from '../logging/index.js'
 import { db } from '../persistence/db.js'
@@ -75,7 +75,10 @@ export const auth = betterAuth({
 		schema: authSchema,
 	}),
 	secret: config.DATABASE_URL,
-	baseUrl: process.env.API_URL ?? 'http://localhost:3000',
+	baseURL:
+		process.env.BETTER_AUTH_URL ??
+		process.env.API_URL ??
+		(config.NODE_ENV === 'development' ? `http://localhost:${config.PORT}` : undefined),
 
 	// 세션 설정
 	session: {
@@ -143,7 +146,6 @@ export const auth = betterAuth({
 		user: {
 			create: {
 				after: async (user) => {
-					const { db } = await import('../persistence/db.js')
 					const { eq } = await import('drizzle-orm')
 					const { users, plans, subscriptions } = await import('../persistence/schema.js')
 

@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-	FADE_IN_DURATION_SEC,
-	FFmpegComposer,
-	WATERMARK_POSITION_EXPRESSION,
-	buildFilterGraph,
-} from './ffmpeg-composer.js'
+import { FADE_IN_DURATION_SEC, FFmpegComposer, buildFilterGraph } from './ffmpeg-composer.js'
 
 describe('FFmpegComposer', () => {
 	it('composes master video output metadata', async () => {
@@ -39,7 +34,12 @@ describe('FFmpegComposer', () => {
 	})
 
 	it('uses bottom-right watermark placement expression', () => {
-		expect(WATERMARK_POSITION_EXPRESSION).toBe('x=W-tw-40:y=H-th-60')
+		const graph = buildFilterGraph({
+			foregroundImageUrl: 'https://cdn.example.com/fg.png',
+			backgroundClipUrls: ['https://cdn.example.com/clip.mp4'],
+			watermarkEnabled: true,
+		})
+		expect(graph).toContain("drawtext=text='1Dragon':x=W-tw-40:y=H-th-60")
 	})
 
 	it('filter graph includes fade-in to mask first-frame stall', () => {

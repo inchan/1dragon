@@ -6,7 +6,7 @@ const DEFAULT_RESOLUTION = {
 	height: 1920,
 }
 
-export const WATERMARK_POSITION_EXPRESSION = 'x=W-tw-40:y=H-th-60'
+const WATERMARK_POSITION_EXPRESSION = 'x=W-tw-40:y=H-th-60'
 export const FADE_IN_DURATION_SEC = 0.5
 
 function estimateDuration(input: ComposeClipInput): number {
@@ -28,7 +28,7 @@ export function buildFilterGraph(input: ComposeClipInput): string {
 	if (input.watermarkEnabled) {
 		const source = input.subtitleFileUrl ? '[with_subtitles]' : '[composed]'
 		layers.push(
-			`${source}drawtext=text='SnapVid':${WATERMARK_POSITION_EXPRESSION}:fontsize=28[with_watermark]`,
+			`${source}drawtext=text='1Dragon':${WATERMARK_POSITION_EXPRESSION}:fontsize=28[with_watermark]`,
 		)
 	}
 

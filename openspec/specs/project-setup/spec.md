@@ -1,10 +1,10 @@
 # project-setup Specification
 
 ## Purpose
-TBD - created by archiving change 1dragon-mvp-foundation. Update Purpose after archive.
+Keep the workspace installable, buildable and testable from a fresh checkout.
 ## Requirements
 ### Requirement: Monorepo structure with Turbo and pnpm
-The system SHALL use a Turbo + pnpm workspace monorepo with the following packages: `apps/web` (React 19 frontend), `apps/api` (Hono backend), `packages/shared` (shared types/Zod schemas), `packages/ui` (shared UI components), `packages/config` (shared lint/build config). Node.js ≥20.0.0 and pnpm ≥9.15.0 MUST be enforced via `engines` field.
+The system SHALL use a Turbo + pnpm workspace monorepo with the following packages: `apps/web` (React 19 frontend), `apps/api` (Hono backend), `packages/shared` (shared types/Zod schemas), `packages/ui` (shared UI components), `tooling/biome`, `tooling/eslint`, and `tooling/typescript` (shared configuration). Node.js ≥20.0.0 and pnpm ≥9.15.0 MUST be enforced via `engines` field.
 
 #### Scenario: Fresh clone and install
 - **WHEN** a developer clones the repository and runs `pnpm install`
@@ -12,7 +12,7 @@ The system SHALL use a Turbo + pnpm workspace monorepo with the following packag
 
 #### Scenario: Turbo task orchestration
 - **WHEN** `pnpm turbo run build` is executed
-- **THEN** packages are built in dependency order (shared → ui → config → web/api) with Turbo caching enabled
+- **THEN** packages are built in dependency order (shared before web/api, ui before web) with Turbo caching enabled
 
 #### Scenario: Node version enforcement
 - **WHEN** a developer with Node.js < 20.0.0 runs `pnpm install`

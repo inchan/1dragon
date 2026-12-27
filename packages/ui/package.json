@@ -6,25 +6,21 @@
 	"main": "./src/index.ts",
 	"types": "./src/index.ts",
 	"exports": {
-		".": "./src/index.ts",
-		"./tailwind.config": "./tailwind.config.ts"
+		".": "./src/index.ts"
 	},
 	"scripts": {
 		"build": "tsup src/index.ts --format esm --dts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@tailwindcss/postcss": "^4.1.18",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.0",
-		"postcss": "^8.5.6",
 		"react": "^19.0.0",
 		"tailwind-merge": "^3.0.0"
 	},
 	"devDependencies": {
 		"@1dragon/typescript-config": "workspace:*",
 		"@types/react": "^19.0.0",
-		"tailwindcss": "^4.1.18",
 		"tsup": "^8.4.0",
 		"typescript": "^5.7.0"
 	}

@@ -1,4 +1,3 @@
-import 'reflect-metadata'
 import { type NodePgDatabase, drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { logger } from '../logging/index.js'

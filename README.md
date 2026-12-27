@@ -26,6 +26,8 @@ pnpm --filter @1dragon/api catalog restore "<snapshotId>" "$PWD/artifacts/restor
 
 상품 수집 CLI에는 Redis, 모델 API 키, 웹 서버가 필요 없다. 기존 앱은 [.env.example](.env.example)을 참고해 API와 웹 환경 변수를 설정하고 `docker compose up -d --wait postgres redis` 후 `pnpm dev`로 시작한다.
 
+기존 웹 로그인을 새 DB에서 사용하려면 [인증 스키마](apps/api/src/infrastructure/auth/schema.ts)의 `user`, `session`, `account`, `verification` 테이블도 준비한다. 위 마이그레이션에는 포함되지 않는다. 상품 수집 CLI는 이 네 테이블을 사용하지 않는다.
+
 ## 데이터와 제작 흐름
 
 | 단계 | 보존하는 정보 | 기준 |

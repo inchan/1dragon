@@ -1,0 +1,16 @@
+{
+	"source": "naver",
+	"storeId": "demo",
+	"productId": "101",
+	"url": "https://example.org/demo/products/101",
+	"name": "검증용 장갑 100매",
+	"salePrice": 4900,
+	"detailText": "M 사이즈 100매",
+	"detailImageCount": 1,
+	"options": [{ "id": "M", "name": "M" }],
+	"images": [
+		{ "role": "thumbnail", "file": "cover.png" },
+		{ "role": "representative", "file": "cover.png" },
+		{ "role": "detail", "file": "detail.png", "optionId": "M" }
+	]
+}

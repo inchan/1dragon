@@ -1,20 +1,14 @@
 schema: spec-driven
-
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+context: |
+  1Dragon turns seller product records and traceable evidence into Instagram images,
+  short product videos and YouTube ads. Read AGENTS.md and docs/ROADMAP.md first.
+  Current contracts live in product-ingestion and product-evidence.
+  Keep original bytes, ordered placements and source-specific claims separate.
+  Legacy single-photo experiments are not acceptance criteria for new catalog work.
+rules:
+  proposal:
+    - Identify the user outcome, source permissions, boundaries and non-goals.
+  specs:
+    - Include failure and replay scenarios with observable results.
+  tasks:
+    - Separate synthetic tests from real seller and provider verification.

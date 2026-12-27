@@ -44,7 +44,9 @@ describe('media/entities', () => {
 			inputImageUrl: 'https://cdn.example.com/product.png',
 			stylePreset: new StylePresetVO('TRENDY'),
 			status: 'COMPOSING',
-			clipAssets: [new ClipAsset({ id: 'clip_1', url: 'https://cdn.example.com/clip.mp4', durationSec: 10 })],
+			clipAssets: [
+				new ClipAsset({ id: 'clip_1', url: 'https://cdn.example.com/clip.mp4', durationSec: 10 }),
+			],
 		})
 		job.setResult(result)
 

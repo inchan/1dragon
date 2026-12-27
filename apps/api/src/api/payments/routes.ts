@@ -1,12 +1,7 @@
-import { and, desc, eq, gte } from 'drizzle-orm'
-import { Hono } from 'hono'
 import {
-	ErrorCode,
-	cancelSubscriptionRequestSchema,
-	createSubscriptionRequestSchema,
-	refundRequestSchema,
-} from '@1dragon/shared'
-import { HandleTossWebhookUseCase, InvalidWebhookSignatureError } from '@/application/payment/handle-toss-webhook.usecase.js'
+	HandleTossWebhookUseCase,
+	InvalidWebhookSignatureError,
+} from '@/application/payment/handle-toss-webhook.usecase.js'
 import { requireAuth } from '@/infrastructure/auth/hono-handler.js'
 import { logger } from '@/infrastructure/logging/logger.js'
 import { db } from '@/infrastructure/persistence/db.js'
@@ -14,6 +9,14 @@ import { WebhookEventRepository } from '@/infrastructure/persistence/repositorie
 import { paymentTransactions, plans, subscriptions } from '@/infrastructure/persistence/schema.js'
 import { TossPaymentsClient } from '@/infrastructure/providers/payment/toss-payments.client.js'
 import { config } from '@/shared/config.js'
+import {
+	ErrorCode,
+	cancelSubscriptionRequestSchema,
+	createSubscriptionRequestSchema,
+	refundRequestSchema,
+} from '@1dragon/shared'
+import { and, desc, eq, gte } from 'drizzle-orm'
+import { Hono } from 'hono'
 
 const TOSS_SECRET = config.TOSSPAYMENTS_SECRET ?? ''
 const WEBHOOK_SECRET = config.TOSSPAYMENTS_WEBHOOK_SECRET ?? TOSS_SECRET
@@ -43,9 +46,9 @@ export function createPaymentsRouter(): Hono {
 		})
 	})
 
-		app.post('/webhooks/toss', async (c) => {
-			const signature = c.req.header('Toss-Signature') ?? c.req.header('X-Toss-Signature')
-			if (!signature) {
+	app.post('/webhooks/toss', async (c) => {
+		const signature = c.req.header('Toss-Signature') ?? c.req.header('X-Toss-Signature')
+		if (!signature) {
 			return c.json(
 				{
 					success: false,
@@ -58,27 +61,27 @@ export function createPaymentsRouter(): Hono {
 			)
 		}
 
-			const rawBody = await c.req.text()
-			let payload: Record<string, unknown>
-			try {
-				payload = JSON.parse(rawBody) as Record<string, unknown>
-			} catch (error) {
-				logger.warn({ error, bodyLength: rawBody.length }, 'Invalid Toss webhook JSON payload')
-				return c.json(
-					{
-						success: false,
-						error: {
-							code: 'INVALID_PAYLOAD',
-							message: 'Webhook body must be valid JSON',
-						},
+		const rawBody = await c.req.text()
+		let payload: Record<string, unknown>
+		try {
+			payload = JSON.parse(rawBody) as Record<string, unknown>
+		} catch (error) {
+			logger.warn({ error, bodyLength: rawBody.length }, 'Invalid Toss webhook JSON payload')
+			return c.json(
+				{
+					success: false,
+					error: {
+						code: 'INVALID_PAYLOAD',
+						message: 'Webhook body must be valid JSON',
 					},
-					400,
-				)
-			}
-			const eventId =
-				typeof payload.eventId === 'string'
-					? payload.eventId
-					: typeof payload.event_id === 'string'
+				},
+				400,
+			)
+		}
+		const eventId =
+			typeof payload.eventId === 'string'
+				? payload.eventId
+				: typeof payload.event_id === 'string'
 					? payload.event_id
 					: ''
 		const resourceId =

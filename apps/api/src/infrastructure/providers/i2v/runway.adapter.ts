@@ -21,7 +21,10 @@ export class RunwayI2VAdapter extends BaseI2VAdapter {
 		}
 	}
 
-	protected normalizeResponse(response: Record<string, unknown>, input: I2VGenerateInput): I2VGenerateOutput {
+	protected normalizeResponse(
+		response: Record<string, unknown>,
+		input: I2VGenerateInput,
+	): I2VGenerateOutput {
 		const clipUrl =
 			typeof response.video_url === 'string'
 				? response.video_url
@@ -37,8 +40,7 @@ export class RunwayI2VAdapter extends BaseI2VAdapter {
 					? Math.max(1, Math.round(response.duration_seconds))
 					: input.durationSec,
 			metadata: {
-				providerRequestId:
-					typeof response.id === 'string' ? response.id : undefined,
+				providerRequestId: typeof response.id === 'string' ? response.id : undefined,
 				raw: response,
 			},
 		}

@@ -1,5 +1,9 @@
-import { ProductCategory, Mood, StylePreset } from '@1dragon/shared'
-import type { VisionAnalysisOutput, VisionAnalyzerInput, VisionAnalyzerPort } from '@/domain/product/ports.js'
+import type {
+	VisionAnalysisOutput,
+	VisionAnalyzerInput,
+	VisionAnalyzerPort,
+} from '@/domain/product/ports.js'
+import { Mood, ProductCategory, StylePreset } from '@1dragon/shared'
 
 export class GeminiVisionAdapter implements VisionAnalyzerPort {
 	public async analyze(input: VisionAnalyzerInput): Promise<VisionAnalysisOutput> {

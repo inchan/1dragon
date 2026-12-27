@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { ProductCategory } from '@1dragon/shared'
-import { describe, expect, it } from 'vitest'
 import type {
 	ModelPersonaPresetRepository,
 	PersonaPresetRecord,
 } from '@/domain/model-persona/ports.js'
+import { ProductCategory } from '@1dragon/shared'
+import { describe, expect, it } from 'vitest'
 import { SelectPersonaUseCase } from './select-persona.usecase.js'
 
 class InMemoryPresetRepository implements ModelPersonaPresetRepository {
@@ -40,10 +40,34 @@ function buildPreset(overrides: Partial<PersonaPresetRecord> = {}): PersonaPrese
 describe('model-persona/select-persona.usecase', () => {
 	it('returns top 3 recommendations for eligible category', async () => {
 		const repository = new InMemoryPresetRepository([
-			buildPreset({ id: 'a', name: 'f-casual-20', gender: 'FEMALE', ageRange: 'YOUNG_ADULT', style: 'CASUAL' }),
-			buildPreset({ id: 'b', name: 'f-minimal-30', gender: 'FEMALE', ageRange: 'ADULT', style: 'MINIMAL' }),
-			buildPreset({ id: 'c', name: 'm-formal-30', gender: 'MALE', ageRange: 'ADULT', style: 'FORMAL' }),
-			buildPreset({ id: 'd', name: 'f-street-20', gender: 'FEMALE', ageRange: 'YOUNG_ADULT', style: 'STREET' }),
+			buildPreset({
+				id: 'a',
+				name: 'f-casual-20',
+				gender: 'FEMALE',
+				ageRange: 'YOUNG_ADULT',
+				style: 'CASUAL',
+			}),
+			buildPreset({
+				id: 'b',
+				name: 'f-minimal-30',
+				gender: 'FEMALE',
+				ageRange: 'ADULT',
+				style: 'MINIMAL',
+			}),
+			buildPreset({
+				id: 'c',
+				name: 'm-formal-30',
+				gender: 'MALE',
+				ageRange: 'ADULT',
+				style: 'FORMAL',
+			}),
+			buildPreset({
+				id: 'd',
+				name: 'f-street-20',
+				gender: 'FEMALE',
+				ageRange: 'YOUNG_ADULT',
+				style: 'STREET',
+			}),
 		])
 		const useCase = new SelectPersonaUseCase(repository)
 

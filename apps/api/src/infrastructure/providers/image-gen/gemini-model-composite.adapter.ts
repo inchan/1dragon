@@ -121,7 +121,9 @@ export class GeminiModelCompositeAdapter implements ModelImageGeneratorPort {
 		this.apiKey = options.apiKey
 	}
 
-	public async generateComposite(input: ModelImageGenerationInput): Promise<ModelImageGenerationOutput> {
+	public async generateComposite(
+		input: ModelImageGenerationInput,
+	): Promise<ModelImageGenerationOutput> {
 		const retryAttempt = Math.max(0, input.retryAttempt ?? 0)
 		const prompt = interpolatePrompt(input)
 		const qualitySignals = estimateQuality({

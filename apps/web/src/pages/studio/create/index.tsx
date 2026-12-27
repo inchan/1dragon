@@ -1,6 +1,6 @@
+import { VideoCreatorWizard } from '@/widgets/video-creator'
 import { createFileRoute } from '@tanstack/react-router'
 import type { JSX } from 'react'
-import { VideoCreatorWizard } from '@/widgets/video-creator'
 
 export const Route = createFileRoute('/studio/create/')({
 	component: StudioCreatePage,

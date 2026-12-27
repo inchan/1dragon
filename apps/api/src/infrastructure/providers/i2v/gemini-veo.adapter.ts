@@ -26,7 +26,10 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 
 		logger.info({ imageUrl: input.imageUrl, durationSec: input.durationSec }, 'Gemini Veo I2V 시작')
 		const imageData = await this.fetchImageAsBase64(input.imageUrl)
-		logger.info({ mimeType: imageData.mimeType, base64Len: imageData.base64.length }, '이미지 base64 변환 완료')
+		logger.info(
+			{ mimeType: imageData.mimeType, base64Len: imageData.base64.length },
+			'이미지 base64 변환 완료',
+		)
 		const payload = this.buildPayloadWithImage(input, imageData)
 		const response = await this.request(payload)
 		const result = this.normalizeResponse(response, input)
@@ -34,7 +37,9 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 		return result
 	}
 
-	private async fetchImageAsBase64(imageUrl: string): Promise<{ base64: string; mimeType: string }> {
+	private async fetchImageAsBase64(
+		imageUrl: string,
+	): Promise<{ base64: string; mimeType: string }> {
 		const controller = new AbortController()
 		const timer = setTimeout(() => controller.abort(), 30_000)
 
@@ -102,7 +107,9 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 		}
 	}
 
-	protected override async request(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+	protected override async request(
+		payload: Record<string, unknown>,
+	): Promise<Record<string, unknown>> {
 		const apiKey = this.options.apiKey ?? ''
 		const controller = new AbortController()
 		const timer = setTimeout(() => controller.abort(), this.timeoutMs)
@@ -119,7 +126,10 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 			const data = await this.parseJsonResponse(response)
 
 			if (!response.ok) {
-				const errorRecord = data.error && typeof data.error === 'object' ? (data.error as Record<string, unknown>) : null
+				const errorRecord =
+					data.error && typeof data.error === 'object'
+						? (data.error as Record<string, unknown>)
+						: null
 				const providerMessage =
 					typeof errorRecord?.message === 'string'
 						? errorRecord.message
@@ -170,7 +180,10 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 		}
 	}
 
-	private async pollLroUntilDone(operationName: string, apiKey: string): Promise<Record<string, unknown>> {
+	private async pollLroUntilDone(
+		operationName: string,
+		apiKey: string,
+	): Promise<Record<string, unknown>> {
 		const startTime = Date.now()
 
 		while (Date.now() - startTime < LRO_MAX_DURATION_MS) {
@@ -243,7 +256,10 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 		}
 
 		// Format 2: response.generatedSamples[0].video.uri
-		if (Array.isArray(responseRecord.generatedSamples) && responseRecord.generatedSamples.length > 0) {
+		if (
+			Array.isArray(responseRecord.generatedSamples) &&
+			responseRecord.generatedSamples.length > 0
+		) {
 			const first = responseRecord.generatedSamples[0] as Record<string, unknown>
 			const video = first.video
 			if (video && typeof video === 'object') {
@@ -255,7 +271,10 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 		}
 
 		// Format 3 (predictLongRunning): response.generateVideoResponse.generatedSamples[0].video.uri
-		if (responseRecord.generateVideoResponse && typeof responseRecord.generateVideoResponse === 'object') {
+		if (
+			responseRecord.generateVideoResponse &&
+			typeof responseRecord.generateVideoResponse === 'object'
+		) {
 			const gvr = responseRecord.generateVideoResponse as Record<string, unknown>
 			if (Array.isArray(gvr.generatedSamples) && gvr.generatedSamples.length > 0) {
 				const first = gvr.generatedSamples[0] as Record<string, unknown>
@@ -272,7 +291,10 @@ export class GeminiVeoI2VAdapter extends BaseI2VAdapter {
 		return null
 	}
 
-	protected normalizeResponse(response: Record<string, unknown>, input: I2VGenerateInput): I2VGenerateOutput {
+	protected normalizeResponse(
+		response: Record<string, unknown>,
+		input: I2VGenerateInput,
+	): I2VGenerateOutput {
 		const clipUrl =
 			typeof response.videoUri === 'string'
 				? response.videoUri

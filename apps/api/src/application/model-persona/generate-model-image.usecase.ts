@@ -1,10 +1,13 @@
-import type { ProductCategory } from '@1dragon/shared'
 import type {
 	ModelImageGeneratorPort,
 	ModelPersonaSelectionRepository,
 	PersonaPresetRecord,
 } from '@/domain/model-persona/ports.js'
-import { CompositeQualityValidator, type CompositeQualityEvaluation } from './composite-quality-validator.js'
+import type { ProductCategory } from '@1dragon/shared'
+import {
+	type CompositeQualityEvaluation,
+	CompositeQualityValidator,
+} from './composite-quality-validator.js'
 
 const DEFAULT_MAX_RETRIES = 2
 const FALLBACK_MESSAGE = '모델 합성에 실패했습니다. 상품 중심 영상으로 진행합니다'

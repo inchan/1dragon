@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { isErr, isOk } from '@1dragon/shared'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { db } from '../../infrastructure/persistence/db.js'
 import {
-	scheduleAccountDeletion,
+	DELETION_GRACE_PERIOD_MS,
 	cancelAccountDeletion,
 	cleanupExpiredAccounts,
-	DELETION_GRACE_PERIOD_MS,
+	scheduleAccountDeletion,
 } from './controller.js'
-import { db } from '../../infrastructure/persistence/db.js'
-import { isOk, isErr } from '@1dragon/shared'
 
 // Mock the database
 vi.mock('../../infrastructure/persistence/db.js', () => ({

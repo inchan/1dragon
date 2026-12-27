@@ -1,6 +1,6 @@
+import { Subscription } from '@/domain/payment/entities.js'
 import { PlanTier, SubscriptionStatus } from '@1dragon/shared'
 import { describe, expect, it } from 'vitest'
-import { Subscription } from '@/domain/payment/entities.js'
 import { ManageSubscriptionUseCase } from './manage-subscription.usecase.js'
 
 function buildStarterSubscription(overrides?: Partial<Subscription>): Subscription {
@@ -36,7 +36,10 @@ describe('ManageSubscriptionUseCase', () => {
 
 	it('upgrades to starter entitlements', () => {
 		const useCase = new ManageSubscriptionUseCase()
-		const freeSubscription = buildStarterSubscription({ planTier: PlanTier.FREE, remainingCredits: 0 })
+		const freeSubscription = buildStarterSubscription({
+			planTier: PlanTier.FREE,
+			remainingCredits: 0,
+		})
 
 		const result = useCase.execute(freeSubscription, { type: 'UPGRADE_TO_STARTER' })
 

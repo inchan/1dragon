@@ -1,15 +1,30 @@
 import {
-	ChangeEvent,
-	DragEvent,
-	FormEvent,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type JSX,
-} from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+	CopySelection,
+	type MarketingCopyVariant,
+	NarrationSettings,
+	type NarrationVoice,
+	type SubtitleStyle,
+	SubtitleStyleSelector,
+	clampNarrationSpeed,
+	createDefaultCopyVariants,
+	selectCopyVariantById,
+} from '@/features/content-generation'
+import {
+	CompositePreview,
+	type ModelPersonaSelection,
+	ModelPersonaSelector,
+	buildPersonaCatalog,
+	isModelEligibleCategory,
+	recommendPersonaOptions,
+	resolvePersonaSelection,
+} from '@/features/model-persona'
+import {
+	type AnalyzeProductPayload,
+	type AnalyzeProductResponse,
+	type ProductAnalysisListResponse,
+	api,
+} from '@/lib/api'
+import { type ProductAnalysisResponse, ProductCategory } from '@1dragon/shared'
 import {
 	Button,
 	Card,
@@ -22,33 +37,18 @@ import {
 	Label,
 	Select,
 } from '@1dragon/ui'
-import { ProductCategory, type ProductAnalysisResponse } from '@1dragon/shared'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createFileRoute } from '@tanstack/react-router'
 import {
-	CompositePreview,
-	ModelPersonaSelector,
-	buildPersonaCatalog,
-	isModelEligibleCategory,
-	recommendPersonaOptions,
-	resolvePersonaSelection,
-	type ModelPersonaSelection,
-} from '@/features/model-persona'
-import {
-	CopySelection,
-	NarrationSettings,
-	SubtitleStyleSelector,
-	clampNarrationSpeed,
-	createDefaultCopyVariants,
-	selectCopyVariantById,
-	type MarketingCopyVariant,
-	type NarrationVoice,
-	type SubtitleStyle,
-} from '@/features/content-generation'
-import {
-	api,
-	type AnalyzeProductPayload,
-	type AnalyzeProductResponse,
-	type ProductAnalysisListResponse,
-} from '@/lib/api'
+	type ChangeEvent,
+	type DragEvent,
+	type FormEvent,
+	type JSX,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react'
 
 export const Route = createFileRoute('/products/analyze/')({
 	component: ProductAnalyzePage,
@@ -133,8 +133,7 @@ function ProductAnalyzePage(): JSX.Element {
 	const [productName, setProductName] = useState('')
 	const [category, setCategory] = useState<'' | ProductCategory>('')
 	const [result, setResult] = useState<AnalyzeProductResponse | null>(null)
-	const [copyVariants, setCopyVariants] =
-		useState<MarketingCopyVariant[]>(INITIAL_COPY_VARIANTS)
+	const [copyVariants, setCopyVariants] = useState<MarketingCopyVariant[]>(INITIAL_COPY_VARIANTS)
 	const [selectedCopyVariantId, setSelectedCopyVariantId] = useState(
 		INITIAL_COPY_VARIANTS[0]?.id ?? '',
 	)
@@ -144,8 +143,7 @@ function ProductAnalyzePage(): JSX.Element {
 		ctaCopy: INITIAL_COPY_VARIANTS[0]?.ctaCopy ?? '',
 	})
 	const [narrationEnabled, setNarrationEnabled] = useState(true)
-	const [narrationVoice, setNarrationVoice] =
-		useState<NarrationVoice>('FEMALE_BRIGHT')
+	const [narrationVoice, setNarrationVoice] = useState<NarrationVoice>('FEMALE_BRIGHT')
 	const [narrationSpeed, setNarrationSpeed] = useState(1)
 	const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>('SIMPLE')
 
@@ -389,10 +387,7 @@ function ProductAnalyzePage(): JSX.Element {
 		})
 	}
 
-	function handleChangeCopyField(
-		field: 'hookCopy' | 'bodyCopy' | 'ctaCopy',
-		value: string,
-	): void {
+	function handleChangeCopyField(field: 'hookCopy' | 'bodyCopy' | 'ctaCopy', value: string): void {
 		setEditableCopy((current) => ({
 			...current,
 			[field]: value,
@@ -421,7 +416,8 @@ function ProductAnalyzePage(): JSX.Element {
 		}
 
 		const baseImageUrl = result.processedImageUrl ?? result.originalImageUrl
-		const personaToken = `${selectedPersonaOption.gender}-${selectedPersonaOption.ageRange}-${selectedPersonaOption.bodyType}-${selectedPersonaOption.style}`.toLowerCase()
+		const personaToken =
+			`${selectedPersonaOption.gender}-${selectedPersonaOption.ageRange}-${selectedPersonaOption.bodyType}-${selectedPersonaOption.style}`.toLowerCase()
 		const separator = baseImageUrl.includes('?') ? '&' : '?'
 
 		return `${baseImageUrl}${separator}persona=${personaToken}&ts=${Date.now()}`
@@ -458,7 +454,9 @@ function ProductAnalyzePage(): JSX.Element {
 				<Card>
 					<CardHeader>
 						<CardTitle>이미지 업로드</CardTitle>
-						<CardDescription>드래그앤드롭 또는 파일 선택으로 상품 사진을 업로드하세요.</CardDescription>
+						<CardDescription>
+							드래그앤드롭 또는 파일 선택으로 상품 사진을 업로드하세요.
+						</CardDescription>
 					</CardHeader>
 					<form onSubmit={onSubmit}>
 						<CardContent className="space-y-4">
@@ -470,7 +468,9 @@ function ProductAnalyzePage(): JSX.Element {
 								onDragLeave={onDragLeave}
 								onDrop={onDrop}
 							>
-								<p className="mb-3 text-sm text-muted-foreground">이미지 파일을 여기로 드래그하세요.</p>
+								<p className="mb-3 text-sm text-muted-foreground">
+									이미지 파일을 여기로 드래그하세요.
+								</p>
 								<label className="inline-flex cursor-pointer rounded-md bg-secondary px-4 py-2 text-sm">
 									<input
 										type="file"
@@ -545,7 +545,9 @@ function ProductAnalyzePage(): JSX.Element {
 				<Card>
 					<CardHeader>
 						<CardTitle>분석 결과</CardTitle>
-						<CardDescription>{result?.queue.message || '아직 분석이 완료되지 않았습니다.'}</CardDescription>
+						<CardDescription>
+							{result?.queue.message || '아직 분석이 완료되지 않았습니다.'}
+						</CardDescription>
 					</CardHeader>
 					{result && (
 						<CardContent className="space-y-3">
@@ -637,10 +639,7 @@ function ProductAnalyzePage(): JSX.Element {
 							onChangeVoice={setNarrationVoice}
 							onChangeSpeed={(speed) => setNarrationSpeed(clampNarrationSpeed(speed))}
 						/>
-						<SubtitleStyleSelector
-							selectedStyle={subtitleStyle}
-							onSelectStyle={setSubtitleStyle}
-						/>
+						<SubtitleStyleSelector selectedStyle={subtitleStyle} onSelectStyle={setSubtitleStyle} />
 					</>
 				)}
 
@@ -683,7 +682,9 @@ function ProductAnalyzePage(): JSX.Element {
 						<CardDescription>최근 6개 분석 결과입니다.</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-3">
-						{historyQuery.isLoading && <p className="text-sm text-muted-foreground">이력을 불러오는 중입니다.</p>}
+						{historyQuery.isLoading && (
+							<p className="text-sm text-muted-foreground">이력을 불러오는 중입니다.</p>
+						)}
 						{historyQuery.isError && <p className="text-sm text-destructive">이력 조회 실패</p>}
 						{!historyQuery.isLoading && historyQuery.data?.items.length === 0 && (
 							<p className="text-sm text-muted-foreground">아직 이력이 없습니다.</p>

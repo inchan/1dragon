@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode, JSX } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { JSX, ReactNode } from 'react'
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -8,12 +8,12 @@ const queryClient = new QueryClient({
 			retry: 1,
 		},
 	},
-});
+})
 
 interface AuthProviderProps {
-	children: ReactNode;
+	children: ReactNode
 }
 
 export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
-	return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+	return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }

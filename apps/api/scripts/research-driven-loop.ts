@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process'
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { SHORTFORM_EXPERIMENT_TEAM, SHORTFORM_TREND_SNAPSHOT } from '../src/application/media/shortform-trend-snapshot.js'
+import {
+	SHORTFORM_EXPERIMENT_TEAM,
+	SHORTFORM_TREND_SNAPSHOT,
+} from '../src/application/media/shortform-trend-snapshot.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -114,19 +117,19 @@ async function main(): Promise<void> {
 		})
 
 		const candidateDir = path.join(loopDir, `loop-${String(index).padStart(2, '0')}`)
-			await mkdir(candidateDir, { recursive: true })
+		await mkdir(candidateDir, { recursive: true })
 
-			const videoPath = path.join(candidateDir, 'candidate.mp4')
-			const validatePath = path.join(candidateDir, 'validation.json')
-			const overlayPath = path.join(candidateDir, 'overlay.png')
-			await createOverlayImage(overlayPath, plan)
-			renderVideo({
-				imagePath,
-				videoPath,
-				overlayPath,
-				plan,
-				productBrief,
-			})
+		const videoPath = path.join(candidateDir, 'candidate.mp4')
+		const validatePath = path.join(candidateDir, 'validation.json')
+		const overlayPath = path.join(candidateDir, 'overlay.png')
+		await createOverlayImage(overlayPath, plan)
+		renderVideo({
+			imagePath,
+			videoPath,
+			overlayPath,
+			plan,
+			productBrief,
+		})
 		runNode([
 			path.join(REPO_ROOT, 'tooling/validate-media.mjs'),
 			'--image',
@@ -397,12 +400,14 @@ function buildCandidatePlan(input: {
 		'어떤 컷이 더 끌리는지 말해줘',
 	]
 
-	const headline = input.headlineOverride?.trim()
-		|| chooseFrom(hooks, input.index, input.memory.preferShorterHooks)
-	const intent = input.intentOverride?.trim()
-		|| chooseFrom(proofs, input.index + 3, input.memory.preferStrongerProof)
-	const cta = input.ctaOverride?.trim()
-		|| chooseFrom(ctas, input.index + 6, input.memory.preferDirectCta)
+	const headline =
+		input.headlineOverride?.trim() ||
+		chooseFrom(hooks, input.index, input.memory.preferShorterHooks)
+	const intent =
+		input.intentOverride?.trim() ||
+		chooseFrom(proofs, input.index + 3, input.memory.preferStrongerProof)
+	const cta =
+		input.ctaOverride?.trim() || chooseFrom(ctas, input.index + 6, input.memory.preferDirectCta)
 
 	return {
 		index: input.index,
@@ -416,7 +421,9 @@ function buildCandidatePlan(input: {
 }
 
 function chooseFrom(values: string[], seed: number, preferShorter: boolean): string {
-	const ordered = preferShorter ? [...values].sort((left, right) => left.length - right.length) : values
+	const ordered = preferShorter
+		? [...values].sort((left, right) => left.length - right.length)
+		: values
 	return ordered[(seed - 1) % ordered.length] ?? values[0] ?? '핵심 메시지'
 }
 
@@ -467,9 +474,7 @@ async function createOverlayImage(outputPath: string, plan: CandidatePlan): Prom
 		boxAlpha,
 	})
 
-	await sharp(Buffer.from(svg))
-		.png()
-		.toFile(outputPath)
+	await sharp(Buffer.from(svg)).png().toFile(outputPath)
 }
 
 function buildOverlaySvg(input: {
@@ -505,7 +510,10 @@ function buildSvgLines(
 	lineHeight: number,
 	fontWeight: string,
 ): string {
-	const lines = value.split('\n').map((line) => line.trim()).filter(Boolean)
+	const lines = value
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean)
 	const tspans = lines
 		.map((line, index) => {
 			const dy = index === 0 ? 0 : lineHeight
@@ -661,9 +669,12 @@ async function evaluateWithVision(input: {
 		output?: Array<{ content?: Array<{ text?: string }> }>
 	}
 	const text =
-		body.output_text
-		?? body.output?.flatMap((item) => item.content ?? []).map((item) => item.text ?? '').join('\n')
-		?? ''
+		body.output_text ??
+		body.output
+			?.flatMap((item) => item.content ?? [])
+			.map((item) => item.text ?? '')
+			.join('\n') ??
+		''
 	const parsed = JSON.parse(extractJson(text)) as {
 		verdict: string
 		overallScore: number

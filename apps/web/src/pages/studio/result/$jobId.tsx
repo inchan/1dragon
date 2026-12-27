@@ -1,12 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { Button } from '@1dragon/ui'
-import { useState, type JSX } from 'react'
 import {
 	SocialSharePanel,
-	VideoPreviewPlayer,
 	type VideoPlatform,
+	VideoPreviewPlayer,
 	type VideoVariantItem,
 } from '@/features/video-output'
+import { Button } from '@1dragon/ui'
+import { createFileRoute } from '@tanstack/react-router'
+import { type JSX, useState } from 'react'
 
 export const Route = createFileRoute('/studio/result/$jobId')({
 	component: StudioResultPage,
@@ -33,7 +33,8 @@ function StudioResultPage(): JSX.Element {
 	const [overlayPlatform, setOverlayPlatform] = useState<VideoPlatform>('tiktok')
 	const [showSafeZone, setShowSafeZone] = useState(true)
 
-	const selectedVariant = VARIANTS.find((variant) => variant.platform === selectedPlatform) ?? VARIANTS[0]
+	const selectedVariant =
+		VARIANTS.find((variant) => variant.platform === selectedPlatform) ?? VARIANTS[0]
 
 	if (!selectedVariant) {
 		return <div className="mx-auto max-w-6xl px-4 py-8" />
@@ -56,7 +57,11 @@ function StudioResultPage(): JSX.Element {
 				selectedPlatform={selectedPlatform}
 				productName="snapvid_product"
 			/>
-			<Button type="button" variant="outline" onClick={() => window.location.assign('/studio/create')}>
+			<Button
+				type="button"
+				variant="outline"
+				onClick={() => window.location.assign('/studio/create')}
+			>
 				다시 생성하기
 			</Button>
 		</div>

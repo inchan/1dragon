@@ -1,27 +1,27 @@
 import { randomUUID } from 'node:crypto'
 
-import sharp from 'sharp'
-import { Hono } from 'hono'
-import {
-	ErrorCode,
-	Mood,
-	ProductCategory,
-	StylePreset,
-	analyzeProductRequestSchema,
-	type ProductAnalysisResponse,
-} from '@1dragon/shared'
-import { logger } from '@/infrastructure/logging/index.js'
-import { config } from '@/shared/config.js'
-import { safeErrorMessage } from '@/shared/error-utils.js'
 import { AnalyzeImageUseCase } from '@/application/product/analyze-image.usecase.js'
-import { ClaudeVisionAdapter } from '@/infrastructure/providers/vision/claude.adapter.js'
-import { GeminiVisionAdapter } from '@/infrastructure/providers/vision/gemini.adapter.js'
+import { requireAuth } from '@/infrastructure/auth/hono-handler.js'
+import { logger } from '@/infrastructure/logging/index.js'
+import { ProductAnalysisRepositoryImpl } from '@/infrastructure/persistence/repositories/product-analysis.repository.js'
 import { GeminiImagenAdapter } from '@/infrastructure/providers/image-gen/gemini-imagen.adapter.js'
 import { RealEsganUpscalerAdapter } from '@/infrastructure/providers/image-gen/real-esrgan.adapter.js'
 import { RemoveBgAdapter } from '@/infrastructure/providers/remove-bg/remove-bg.adapter.js'
+import { ClaudeVisionAdapter } from '@/infrastructure/providers/vision/claude.adapter.js'
+import { GeminiVisionAdapter } from '@/infrastructure/providers/vision/gemini.adapter.js'
 import { uploadImage } from '@/infrastructure/storage/s3-client.js'
-import { requireAuth } from '@/infrastructure/auth/hono-handler.js'
-import { ProductAnalysisRepositoryImpl } from '@/infrastructure/persistence/repositories/product-analysis.repository.js'
+import { config } from '@/shared/config.js'
+import { safeErrorMessage } from '@/shared/error-utils.js'
+import {
+	ErrorCode,
+	Mood,
+	type ProductAnalysisResponse,
+	ProductCategory,
+	StylePreset,
+	analyzeProductRequestSchema,
+} from '@1dragon/shared'
+import { Hono } from 'hono'
+import sharp from 'sharp'
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
 const MIN_IMAGE_DIMENSION = 720
@@ -179,8 +179,11 @@ export function createProductsRouter(): Hono {
 
 		const parsedBody = analyzeProductRequestSchema.safeParse({
 			productName:
-				typeof formData.get('productName') === 'string' ? String(formData.get('productName')) : undefined,
-			category: typeof formData.get('category') === 'string' ? String(formData.get('category')) : undefined,
+				typeof formData.get('productName') === 'string'
+					? String(formData.get('productName'))
+					: undefined,
+			category:
+				typeof formData.get('category') === 'string' ? String(formData.get('category')) : undefined,
 		})
 
 		if (!parsedBody.success) {
@@ -236,7 +239,8 @@ export function createProductsRouter(): Hono {
 						code: ErrorCode.VALIDATION,
 						message: '이미지가 너무 큽니다 (최대 20MB)',
 						details: {
-							suggestedAction: '클라이언트에서 이미지 압축을 적용해 20MB 이하로 다시 업로드해 주세요.',
+							suggestedAction:
+								'클라이언트에서 이미지 압축을 적용해 20MB 이하로 다시 업로드해 주세요.',
 						},
 					},
 				},

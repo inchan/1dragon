@@ -73,7 +73,8 @@ function parseApiResponse(text: string): CopyVariant[] | null {
 
 function fallbackVariant(input: CopyGenerationInput, index: number): CopyVariant {
 	const productName = input.productName?.trim() || `${input.category} 상품`
-	const keywords = input.keywords.length > 0 ? input.keywords.slice(0, 3).join(', ') : input.category
+	const keywords =
+		input.keywords.length > 0 ? input.keywords.slice(0, 3).join(', ') : input.category
 
 	const hooks = [
 		`${productName}, 지금 이 순간을 위해`,
@@ -90,7 +91,13 @@ function fallbackVariant(input: CopyGenerationInput, index: number): CopyVariant
 		hookCopy: hooks[index % hooks.length] ?? `${productName} 핵심 포인트 ${index + 1}`,
 		bodyCopy: bodies[index % bodies.length] ?? `${keywords} 중심으로 짧고 명확한 설명.`,
 		ctaCopy: `${productName} 지금 확인하기`,
-		hashtags: [`#${input.category}`, `#${input.style}`, `#${input.mood}`, '#숏폼마케팅', '#스냅비드'],
+		hashtags: [
+			`#${input.category}`,
+			`#${input.style}`,
+			`#${input.mood}`,
+			'#숏폼마케팅',
+			'#스냅비드',
+		],
 		warnings: [],
 	}
 }

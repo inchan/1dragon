@@ -1,12 +1,12 @@
 import {
 	ContentFormat,
-	HookPattern,
-	Mood,
-	StylePreset,
 	type ContentFormat as ContentFormatType,
+	HookPattern,
 	type HookPattern as HookPatternType,
+	Mood,
 	type Mood as MoodType,
 	type Platform as PlatformType,
+	StylePreset,
 	type StylePreset as StylePresetType,
 } from '@1dragon/shared'
 
@@ -95,9 +95,7 @@ export class SlideSpecVO {
 
 		const slideCount = input.slideCount ?? DEFAULT_SLIDE_COUNT
 		if (slideCount < MIN_SLIDE_COUNT || slideCount > MAX_SLIDE_COUNT) {
-			throw new Error(
-				`Slide count must be between ${MIN_SLIDE_COUNT} and ${MAX_SLIDE_COUNT}`,
-			)
+			throw new Error(`Slide count must be between ${MIN_SLIDE_COUNT} and ${MAX_SLIDE_COUNT}`)
 		}
 
 		this.width = width

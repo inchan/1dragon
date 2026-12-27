@@ -57,7 +57,9 @@ export class TossPaymentsClient {
 		})
 	}
 
-	public async approvePayment(payload: TossPaymentApproveRequest): Promise<Record<string, unknown>> {
+	public async approvePayment(
+		payload: TossPaymentApproveRequest,
+	): Promise<Record<string, unknown>> {
 		return this.request({
 			method: 'POST',
 			path: '/v1/payments/confirm',

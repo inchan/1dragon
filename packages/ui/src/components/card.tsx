@@ -5,10 +5,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
 	({ className, ...props }, ref): React.JSX.Element => (
 		<div
 			ref={ref}
-			className={cn(
-				'rounded-lg border bg-card text-card-foreground shadow-sm',
-				className,
-			)}
+			className={cn('rounded-lg border bg-card text-card-foreground shadow-sm', className)}
 			{...props}
 		/>
 	),
@@ -33,7 +30,10 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HT
 )
 CardTitle.displayName = 'CardTitle'
 
-const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+const CardDescription = React.forwardRef<
+	HTMLParagraphElement,
+	React.HTMLAttributes<HTMLParagraphElement>
+>(
 	({ className, ...props }, ref): React.JSX.Element => (
 		<p ref={ref} className={cn('text-sm text-muted-foreground', className)} {...props} />
 	),

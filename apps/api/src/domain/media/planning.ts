@@ -81,8 +81,7 @@ export const PHOTO_PROOF_GOALS = [
 
 export type StoryConceptFamily = (typeof STORY_CONCEPT_FAMILIES)[number]
 export type FashionMessageSpineId = (typeof PHASE1_FASHION_MESSAGE_SPINES)[number]
-export type PhotoConditionedStorylineType =
-	(typeof PHOTO_CONDITIONED_STORYLINE_TYPES)[number]
+export type PhotoConditionedStorylineType = (typeof PHOTO_CONDITIONED_STORYLINE_TYPES)[number]
 export type PhotoScenarioWrapper = (typeof PHOTO_SCENARIO_WRAPPERS)[number]
 export type PhotoPlaceFrame = (typeof PHOTO_PLACE_FRAMES)[number]
 export type PhotoActionFrame = (typeof PHOTO_ACTION_FRAMES)[number]

@@ -10,9 +10,7 @@ describe('photo-conditioned storyline prompt', () => {
 		expect(mapStorylineTypeToMessageSpine('DETAIL_TO_SILHOUETTE_REVEAL')).toBe(
 			'DETAIL_SILHOUETTE_DECISION',
 		)
-		expect(mapStorylineTypeToMessageSpine('QUESTION_PROOF_PAYOFF')).toBe(
-			'QUESTION_PROOF_CHOICE',
-		)
+		expect(mapStorylineTypeToMessageSpine('QUESTION_PROOF_PAYOFF')).toBe('QUESTION_PROOF_CHOICE')
 	})
 
 	it('builds a deterministic JSON schema for 16-second candidates', () => {
@@ -44,10 +42,7 @@ describe('photo-conditioned storyline prompt', () => {
 			seedDiagnosis: {
 				primaryVisualClaim: '사선 랩 구조가 허리선을 또렷하게 정리한다',
 				recommendedScenarioWrappers: ['TRANSITION_LOOK', 'WHAT_I_WORE_TO_X'],
-				recommendedStorylineTypes: [
-					'QUESTION_PROOF_PAYOFF',
-					'DETAIL_TO_SILHOUETTE_REVEAL',
-				],
+				recommendedStorylineTypes: ['QUESTION_PROOF_PAYOFF', 'DETAIL_TO_SILHOUETTE_REVEAL'],
 			},
 		})
 
@@ -64,7 +59,9 @@ describe('photo-conditioned storyline prompt', () => {
 		)
 		expect(prompt).toContain('Every candidate must choose one scenarioWrapper')
 		expect(prompt).toContain('Beat plans and shot hints must describe a concrete human action')
-		expect(prompt).toContain('Static mannequin-like swaying, catalog posing, or empty arm movement is invalid.')
+		expect(prompt).toContain(
+			'Static mannequin-like swaying, catalog posing, or empty arm movement is invalid.',
+		)
 		expect(prompt).toContain('One candidate = one claim.')
 		expect(prompt).toContain('Beat plan must fit these timing buckets exactly')
 		expect(prompt).toContain('"diagnosis"')

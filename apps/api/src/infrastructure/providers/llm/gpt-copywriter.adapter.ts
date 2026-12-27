@@ -1,11 +1,6 @@
 import type { CopyGenerationInput, CopyGenerationOutput, CopyTone, CopyVariant } from './types.js'
 
-const EXAGGERATED_EXPRESSIONS = [
-	'최고',
-	'100%',
-	'완벽한',
-	'기적의',
-] as const
+const EXAGGERATED_EXPRESSIONS = ['최고', '100%', '완벽한', '기적의'] as const
 
 const EXAGGERATION_REPLACEMENTS: Record<(typeof EXAGGERATED_EXPRESSIONS)[number], string> = {
 	최고: '더 나은',
@@ -40,7 +35,8 @@ function sanitizeCopy(text: string): { text: string; warnings: string[] } {
 }
 
 function buildVariant(input: CopyGenerationInput, index: number, tone: CopyTone): CopyVariant {
-	const keywords = input.keywords.length > 0 ? input.keywords.slice(0, 3).join(', ') : input.category
+	const keywords =
+		input.keywords.length > 0 ? input.keywords.slice(0, 3).join(', ') : input.category
 	const productName = input.productName?.trim() || `${input.category} 상품`
 
 	const hookBase = [

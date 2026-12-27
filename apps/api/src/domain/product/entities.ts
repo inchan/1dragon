@@ -1,4 +1,11 @@
-import { Mood, ProductCategory, StylePreset, type Mood as MoodType, type ProductCategory as ProductCategoryType, type StylePreset as StylePresetType } from '@1dragon/shared'
+import {
+	Mood,
+	type Mood as MoodType,
+	ProductCategory,
+	type ProductCategory as ProductCategoryType,
+	StylePreset,
+	type StylePreset as StylePresetType,
+} from '@1dragon/shared'
 
 const validProductCategory = new Set<string>(Object.values(ProductCategory))
 const validMood = new Set<string>(Object.values(Mood))

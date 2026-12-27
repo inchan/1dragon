@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
+import { logger } from '../../logging/index.js'
 import { closeConnection, db } from '../db.js'
 import { stylePresets } from '../schema.js'
-import { logger } from '../../logging/index.js'
 
 type StylePresetSeed = {
 	name: string

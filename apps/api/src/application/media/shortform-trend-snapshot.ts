@@ -78,7 +78,8 @@ export const SHORTFORM_TREND_SNAPSHOT = {
 		{
 			key: 'emotional-roi',
 			title: 'Emotional ROI',
-			summary: 'Clicks improve when the outcome feels emotionally useful, not merely technically described.',
+			summary:
+				'Clicks improve when the outcome feels emotionally useful, not merely technically described.',
 			directives: [
 				'Translate features into a feeling payoff.',
 				'Make the viewer imagine themselves wearing or using the product.',
@@ -87,7 +88,8 @@ export const SHORTFORM_TREND_SNAPSHOT = {
 		{
 			key: 'shorts-creation-tools',
 			title: 'Shorts Creation Tools',
-			summary: 'Editable, beat-aware text moments and sticker-friendly layouts are becoming table stakes.',
+			summary:
+				'Editable, beat-aware text moments and sticker-friendly layouts are becoming table stakes.',
 			directives: [
 				'Keep hook text short enough to survive templates and stickers.',
 				'Design cuts that can align with sound-sync rhythms and remix surfaces.',
@@ -96,7 +98,8 @@ export const SHORTFORM_TREND_SNAPSHOT = {
 		{
 			key: 'ootd-fit-check',
 			title: 'OOTD / Fit-check',
-			summary: 'Fashion shortform still overperforms when the product is proven in motion and made commentable.',
+			summary:
+				'Fashion shortform still overperforms when the product is proven in motion and made commentable.',
 			directives: [
 				'Show movement, fit, and texture instead of static admiration only.',
 				'Use a comment-driving CTA that invites opinion or choice.',
@@ -115,10 +118,5 @@ export const SHORTFORM_TREND_SNAPSHOT = {
 		'상품 정체성이 과장 없이 보이는가?',
 		'CTA가 반응을 유도하는가, 아니면 설명으로 끝나는가?',
 	] as const,
-	visionRubric: [
-		'click_likelihood',
-		'impact',
-		'message_clarity',
-		'target_age_fit',
-	] as const,
+	visionRubric: ['click_likelihood', 'impact', 'message_clarity', 'target_age_fit'] as const,
 } as const

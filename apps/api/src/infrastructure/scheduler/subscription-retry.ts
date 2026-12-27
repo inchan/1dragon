@@ -1,7 +1,7 @@
-import { and, eq, lte } from 'drizzle-orm'
+import { logger } from '@/infrastructure/logging/index.js'
 import { db } from '@/infrastructure/persistence/db.js'
 import { subscriptions } from '@/infrastructure/persistence/schema.js'
-import { logger } from '@/infrastructure/logging/index.js'
+import { and, eq, lte } from 'drizzle-orm'
 
 const MAX_RETRY_COUNT = 3
 const RETRY_INTERVAL_MS = 24 * 60 * 60 * 1000
@@ -51,14 +51,17 @@ export function initializeSubscriptionRetryScheduler(): void {
 		return
 	}
 
-	timer = setInterval(() => {
-		processDuePaymentRetries().catch((error) => {
-			logger.error(
-				{ error: error instanceof Error ? error.message : String(error) },
-				'Failed to process payment retries',
-			)
-		})
-	}, 60 * 60 * 1000)
+	timer = setInterval(
+		() => {
+			processDuePaymentRetries().catch((error) => {
+				logger.error(
+					{ error: error instanceof Error ? error.message : String(error) },
+					'Failed to process payment retries',
+				)
+			})
+		},
+		60 * 60 * 1000,
+	)
 
 	logger.info('Subscription retry scheduler initialized (hourly)')
 }

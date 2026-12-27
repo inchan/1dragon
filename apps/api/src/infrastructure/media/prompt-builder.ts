@@ -1,9 +1,9 @@
+import type { PromptCompileShotMapping, ShotCard } from '@/domain/media/planning.js'
 import type {
 	BuildPromptInput,
 	BuildPromptOutput,
 	PromptBuilderPort,
 } from '@/domain/media/ports.js'
-import type { PromptCompileShotMapping, ShotCard } from '@/domain/media/planning.js'
 
 type StyleConfig = {
 	cameraMovement: string
@@ -169,11 +169,9 @@ function buildBaseNarrative(input: BuildPromptInput): string {
 	const categoryHint = buildCategoryHint(input.productCategory)
 	const creatorUsageHint = buildCreatorUsageHint(input.productCategory)
 	const influencerNarrative = buildInfluencerNarrative(input)
-	const promptDirectives = input.promptDirectives
-		?.map((value) => value.trim())
-		.filter(Boolean) ?? []
-	const workflowStages =
-		input.workflowStages?.map((value) => value.trim()).filter(Boolean) ?? []
+	const promptDirectives =
+		input.promptDirectives?.map((value) => value.trim()).filter(Boolean) ?? []
+	const workflowStages = input.workflowStages?.map((value) => value.trim()).filter(Boolean) ?? []
 	const storyPlanningNarrative = buildStoryPlanningNarrative(input)
 	const shotMappings = buildShotMappings(input)
 
@@ -191,9 +189,7 @@ function buildBaseNarrative(input: BuildPromptInput): string {
 		`Call to action tone: ${input.copy.cta}.`,
 		influencerNarrative,
 		...storyPlanningNarrative,
-		...(workflowStages.length > 0
-			? [`Execution workflow: ${workflowStages.join(' -> ')}.`]
-			: []),
+		...(workflowStages.length > 0 ? [`Execution workflow: ${workflowStages.join(' -> ')}.`] : []),
 		...promptDirectives,
 		...shotMappings.map(
 			(mapping) =>
@@ -220,12 +216,12 @@ export class PromptBuilder implements PromptBuilderPort {
 			minimax: `MINIMAX_VIDEO image-to-video ad preset. ${narrative} Optimize visual clarity and conversion-focused framing for vertical short video.`,
 			...(input.selectedConcept && shotMappings.length > 0
 				? {
-					debug: {
-						storySummary: `${input.selectedConcept.family}:${input.selectedConcept.hook}`,
-						selectedConceptFamily: input.selectedConcept.family,
-						shotMappings,
-					},
-				}
+						debug: {
+							storySummary: `${input.selectedConcept.family}:${input.selectedConcept.hook}`,
+							selectedConceptFamily: input.selectedConcept.family,
+							shotMappings,
+						},
+					}
 				: {}),
 		}
 	}

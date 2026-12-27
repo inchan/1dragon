@@ -65,7 +65,10 @@ export function requireEnv(...names: string[]): string {
 	throw new Error(`Missing required environment variable. Expected one of: ${names.join(', ')}`)
 }
 
-export function createRunContext(prefix: string, name?: string): {
+export function createRunContext(
+	prefix: string,
+	name?: string,
+): {
 	readonly runId: string
 	readonly runDir: string
 	readonly startedAt: string

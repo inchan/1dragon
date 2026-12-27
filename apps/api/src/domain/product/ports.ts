@@ -1,8 +1,4 @@
-import type {
-	Mood,
-	ProductCategory,
-	StylePreset,
-} from '@1dragon/shared'
+import type { Mood, ProductCategory, StylePreset } from '@1dragon/shared'
 
 export interface VisionAnalyzerInput {
 	readonly imageUrl: string
@@ -114,7 +110,10 @@ export interface ProductAnalysisListQuery {
 export interface ProductAnalysisRepository {
 	create(input: ProductAnalysisCreateInput): Promise<ProductAnalysisRecord>
 	findById(id: string, userId: string): Promise<ProductAnalysisRecord | null>
-	findByUserId(userId: string, query: ProductAnalysisListQuery): Promise<{
+	findByUserId(
+		userId: string,
+		query: ProductAnalysisListQuery,
+	): Promise<{
 		items: ProductAnalysisRecord[]
 		total: number
 	}>

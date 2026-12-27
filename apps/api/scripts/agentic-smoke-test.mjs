@@ -118,7 +118,10 @@ async function main() {
 			idempotencyKey,
 		})
 
-		assert(duplicated.status === 200, `Expected duplicate HTTP 200 but received ${duplicated.status}.`)
+		assert(
+			duplicated.status === 200,
+			`Expected duplicate HTTP 200 but received ${duplicated.status}.`,
+		)
 
 		const duplicateValidation = validateAgenticResponse(caseName, duplicated.body)
 		assert(

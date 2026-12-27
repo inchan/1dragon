@@ -63,7 +63,11 @@ async function readJsonResponse(response: Response): Promise<Record<string, unkn
 	}
 }
 
-function extractGeneratedImage(response: GeminiGenerateContentResponse): { bytes: string; mimeType: string; text: string } {
+function extractGeneratedImage(response: GeminiGenerateContentResponse): {
+	bytes: string
+	mimeType: string
+	text: string
+} {
 	const candidates = Array.isArray(response.candidates) ? response.candidates : []
 
 	for (const candidate of candidates) {
@@ -129,8 +133,11 @@ async function main(): Promise<void> {
 	}
 
 	const imagePath = ensureReadableFile(imageArg)
-	const personaBrief = getStringArg(args, 'persona-brief', DEFAULT_PERSONA_BRIEF) ?? DEFAULT_PERSONA_BRIEF
-	const prompt = getStringArg(args, 'prompt', buildDefaultPrompt(personaBrief)) ?? buildDefaultPrompt(personaBrief)
+	const personaBrief =
+		getStringArg(args, 'persona-brief', DEFAULT_PERSONA_BRIEF) ?? DEFAULT_PERSONA_BRIEF
+	const prompt =
+		getStringArg(args, 'prompt', buildDefaultPrompt(personaBrief)) ??
+		buildDefaultPrompt(personaBrief)
 	const model = getStringArg(args, 'model', DEFAULT_MODEL) ?? DEFAULT_MODEL
 	const run = createRunContext('composite', getStringArg(args, 'run-name'))
 	const startedAtMs = Date.now()

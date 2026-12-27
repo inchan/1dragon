@@ -1,5 +1,5 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@1dragon/ui'
-import { useMemo, useRef, useState, type JSX } from 'react'
+import { type JSX, useMemo, useRef, useState } from 'react'
 import { resolvePlatformLabel, resolveSafeZone } from './model'
 import type { VideoPlatform, VideoVariantItem } from './types'
 

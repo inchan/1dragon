@@ -63,7 +63,9 @@ describe('providers/image-gen/gemini-model-composite.adapter', () => {
 			const result0 = await adapter.generateComposite({ ...BASE_INPUT, retryAttempt: 0 })
 			const result1 = await adapter.generateComposite({ ...BASE_INPUT, retryAttempt: 1 })
 
-			expect(result1.qualitySignals.visibilityScore).toBeGreaterThan(result0.qualitySignals.visibilityScore)
+			expect(result1.qualitySignals.visibilityScore).toBeGreaterThan(
+				result0.qualitySignals.visibilityScore,
+			)
 		})
 	})
 
@@ -114,7 +116,11 @@ describe('providers/image-gen/gemini-model-composite.adapter', () => {
 			expect(body.personGeneration).toBe('allow_adult')
 
 			expect(uploadMock).toHaveBeenCalledOnce()
-			const [uploadedBuffer, uploadedKey, uploadedMime] = uploadMock.mock.calls[0] as [Buffer, string, string]
+			const [uploadedBuffer, uploadedKey, uploadedMime] = uploadMock.mock.calls[0] as [
+				Buffer,
+				string,
+				string,
+			]
 			expect(Buffer.isBuffer(uploadedBuffer)).toBe(true)
 			expect(uploadedKey).toMatch(/^model-composites\/test-user-id\/\d+-[0-9a-f-]+-composite\.png$/)
 			expect(uploadedMime).toBe('image/png')
@@ -132,7 +138,9 @@ describe('providers/image-gen/gemini-model-composite.adapter', () => {
 
 			const adapter = new GeminiModelCompositeAdapter({ apiKey: 'test-api-key' })
 
-			await expect(adapter.generateComposite(BASE_INPUT)).rejects.toThrow('이미지 생성에 실패했습니다. (status: 429)')
+			await expect(adapter.generateComposite(BASE_INPUT)).rejects.toThrow(
+				'이미지 생성에 실패했습니다. (status: 429)',
+			)
 		})
 
 		it('Imagen API가 예측값 없이 응답하면 에러를 throw한다', async () => {
@@ -144,7 +152,9 @@ describe('providers/image-gen/gemini-model-composite.adapter', () => {
 
 			const adapter = new GeminiModelCompositeAdapter({ apiKey: 'test-api-key' })
 
-			await expect(adapter.generateComposite(BASE_INPUT)).rejects.toThrow('Imagen API returned no image data')
+			await expect(adapter.generateComposite(BASE_INPUT)).rejects.toThrow(
+				'Imagen API returned no image data',
+			)
 		})
 	})
 })

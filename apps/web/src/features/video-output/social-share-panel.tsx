@@ -1,6 +1,15 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } from '@1dragon/ui'
-import { useState, type JSX } from 'react'
 import { api } from '@/lib/api'
+import {
+	Button,
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Input,
+	Label,
+} from '@1dragon/ui'
+import { type JSX, useState } from 'react'
 import { formatVideoFileName } from './model'
 import type { VideoPlatform } from './types'
 
@@ -112,7 +121,12 @@ export function SocialSharePanel(props: SocialSharePanelProps): JSX.Element {
 				</div>
 
 				<div className="grid gap-2 md:grid-cols-2">
-					<Button type="button" variant={connected.tiktok ? 'default' : 'outline'} onClick={() => connectAccount('tiktok')} disabled={isLoading}>
+					<Button
+						type="button"
+						variant={connected.tiktok ? 'default' : 'outline'}
+						onClick={() => connectAccount('tiktok')}
+						disabled={isLoading}
+					>
 						{connected.tiktok ? 'TikTok 연결됨' : 'TikTok 연결'}
 					</Button>
 					<Button
@@ -139,7 +153,9 @@ export function SocialSharePanel(props: SocialSharePanelProps): JSX.Element {
 						<Button
 							type="button"
 							variant="outline"
-							onClick={() => downloadFallback(fallbackUrl, props.productName, props.selectedPlatform)}
+							onClick={() =>
+								downloadFallback(fallbackUrl, props.productName, props.selectedPlatform)
+							}
 						>
 							대체 다운로드
 						</Button>

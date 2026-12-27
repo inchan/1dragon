@@ -1,19 +1,19 @@
-import { z } from 'zod'
 import {
-	PHOTO_ACTION_FRAMES,
+	type FashionMessageSpineId,
 	PHASE1_FASHION_MESSAGE_SPINES,
+	PHOTO_ACTION_FRAMES,
 	PHOTO_CONDITIONED_STORYLINE_TYPES,
 	PHOTO_MOMENT_FRAMES,
 	PHOTO_PLACE_FRAMES,
 	PHOTO_PROOF_GOALS,
 	PHOTO_SCENARIO_WRAPPERS,
-	type FashionMessageSpineId,
 	type PhotoActionFrame,
 	type PhotoMomentFrame,
 	type PhotoPlaceFrame,
 	type PhotoProofGoal,
 	type PhotoScenarioWrapper,
 } from '@/domain/media/planning.js'
+import { z } from 'zod'
 
 const messageSpineSchema = z.enum(PHASE1_FASHION_MESSAGE_SPINES)
 const storylineTypeSchema = z.enum(PHOTO_CONDITIONED_STORYLINE_TYPES)
@@ -550,8 +550,7 @@ function buildScenarioActionPlan(candidate: PhotoConditionedStorylineCandidate):
 				scenarioSituation: 'right before leaving home for the day',
 				visibleAction:
 					'She checks the fit once in the mirror, smooths the dress at the waist, and settles into a ready-to-leave stance.',
-				hookDirection:
-					'Open on the mirror check so the outfit question feels immediate and human.',
+				hookDirection: 'Open on the mirror check so the outfit question feels immediate and human.',
 				proofDirection:
 					'Use one clean waist-adjustment action to prove the structure and silhouette.',
 				payoffDirection:
@@ -622,8 +621,7 @@ function buildScenarioActionPlan(candidate: PhotoConditionedStorylineCandidate):
 				scenarioSituation: 'deciding on the final look before going out',
 				visibleAction:
 					'She checks the outfit choice once in the mirror, touches the waist or hem lightly, and settles on the look.',
-				hookDirection:
-					'Open mid-decision so the viewer feels the choice moment immediately.',
+				hookDirection: 'Open mid-decision so the viewer feels the choice moment immediately.',
 				proofDirection:
 					'Keep the gesture minimal and functional so the garment shape stays readable while she confirms the look.',
 				payoffDirection:
@@ -648,8 +646,7 @@ function buildScenarioActionPlan(candidate: PhotoConditionedStorylineCandidate):
 					'She takes one travel-ready step with controlled bag handling and lets the outfit settle back into shape.',
 				hookDirection:
 					'Open already in a travel-bound movement so the use-case is immediately believable.',
-				proofDirection:
-					'Show that the garment keeps its line through one practical travel motion.',
+				proofDirection: 'Show that the garment keeps its line through one practical travel motion.',
 				payoffDirection:
 					'End with a calm full-body silhouette that still reads composed after movement.',
 			}

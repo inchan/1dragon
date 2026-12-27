@@ -1,6 +1,6 @@
-import { PlanTier, type PlanTier as PlanTierType } from '@1dragon/shared'
 import {
 	ClipAsset,
+	type JobStatus,
 	type PromptCompileShotMapping,
 	type StoryConceptFamily,
 	type StoryPlanningArtifacts,
@@ -9,14 +9,14 @@ import {
 	VideoJob,
 	VideoResult,
 	createJobStatusChangedEvent,
-	type JobStatus,
 } from '@/domain/media'
 import type { ComposerPort, PromptBuilderPort, RemoveBgPort } from '@/domain/media/ports.js'
 import { VariantPolicyService } from '@/domain/media/services.js'
 import { QualityScoreVO } from '@/domain/media/value-objects.js'
-import { QualityControlService } from './quality-control.js'
-import { reviewPromptCompilation, reviewShotPlan, reviewStoryBrief } from './review-gates.js'
+import { PlanTier, type PlanTier as PlanTierType } from '@1dragon/shared'
+import type { QualityControlService } from './quality-control.js'
 import { RenderVariantsUseCase } from './render-variants.usecase.js'
+import { reviewPromptCompilation, reviewShotPlan, reviewStoryBrief } from './review-gates.js'
 import { planStory } from './story-planner.js'
 
 type ClipPhase = 'INTRO' | 'DETAIL' | 'CTA'
@@ -78,7 +78,7 @@ function buildProviderPromptBundle(
 	}
 }
 
-type I2VRouterPort = {
+type I2vRouterPort = {
 	generateClip(input: {
 		readonly planTier: PlanTierType
 		readonly isFirstVideo: boolean
@@ -147,7 +147,7 @@ export class GenerateVideoUseCase {
 
 	public constructor(
 		private readonly promptBuilder: PromptBuilderPort,
-		private readonly i2vRouter: I2VRouterPort,
+		private readonly i2vRouter: I2vRouterPort,
 		private readonly composer: ComposerPort,
 		private readonly removeBgPort: RemoveBgPort,
 		private readonly qualityControl: QualityControlService,
@@ -175,8 +175,12 @@ export class GenerateVideoUseCase {
 			keywords: input.keywords,
 			copy: input.copy,
 			targetClipCount,
-			...(input.recentConceptFamilies ? { recentConceptFamilies: input.recentConceptFamilies } : {}),
-			...(input.requestedConceptFamily ? { requestedConceptFamily: input.requestedConceptFamily } : {}),
+			...(input.recentConceptFamilies
+				? { recentConceptFamilies: input.recentConceptFamilies }
+				: {}),
+			...(input.requestedConceptFamily
+				? { requestedConceptFamily: input.requestedConceptFamily }
+				: {}),
 		})
 		const storyBriefReview = reviewStoryBrief(planning.storyBrief)
 		if (storyBriefReview.decision.outcome !== 'APPROVED') {
@@ -225,7 +229,9 @@ export class GenerateVideoUseCase {
 		})
 		const promptCompilationReview = reviewPromptCompilation(planning.shotCards, promptSet)
 		if (promptCompilationReview.decision.outcome !== 'APPROVED') {
-			throw new Error(`Prompt compilation review failed: ${promptCompilationReview.decision.rationale}`)
+			throw new Error(
+				`Prompt compilation review failed: ${promptCompilationReview.decision.rationale}`,
+			)
 		}
 		const planningArtifacts: StoryPlanningArtifacts = {
 			storyBrief: planning.storyBrief,
@@ -236,7 +242,10 @@ export class GenerateVideoUseCase {
 			...(promptSet.debug ? { promptCompilation: promptSet.debug } : {}),
 		}
 		const variantDecision = this.variantPolicy.resolveVariants(input.planTier)
-		const clipDurationSec = Math.max(5, Math.floor(variantDecision.maxDurationSec / targetClipCount))
+		const clipDurationSec = Math.max(
+			5,
+			Math.floor(variantDecision.maxDurationSec / targetClipCount),
+		)
 		const clipPhases = resolveClipPhases(targetClipCount)
 
 		const generatedClips = await Promise.all(
@@ -274,7 +283,10 @@ export class GenerateVideoUseCase {
 			...(input.subtitleFileUrl ? { subtitleFileUrl: input.subtitleFileUrl } : {}),
 			...(input.narrationAudioUrl ? { narrationAudioUrl: input.narrationAudioUrl } : {}),
 			...(input.bgmAudioUrl ? { bgmAudioUrl: input.bgmAudioUrl } : {}),
-			watermarkEnabled: this.variantPolicy.shouldRenderWatermark(input.planTier, input.includeWatermark),
+			watermarkEnabled: this.variantPolicy.shouldRenderWatermark(
+				input.planTier,
+				input.includeWatermark,
+			),
 		})
 
 		await transition('RENDERING_VARIANTS')

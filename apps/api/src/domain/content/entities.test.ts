@@ -267,9 +267,7 @@ describe('content/entities', () => {
 				hashtags: [],
 			})
 
-			expect(() => slideshow.markReady()).toThrowError(
-				'Cannot transition from DRAFT to READY',
-			)
+			expect(() => slideshow.markReady()).toThrowError('Cannot transition from DRAFT to READY')
 			expect(() => slideshow.markPublished()).toThrowError(
 				'Cannot transition from DRAFT to PUBLISHED',
 			)

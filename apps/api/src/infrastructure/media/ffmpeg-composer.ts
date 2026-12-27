@@ -48,7 +48,9 @@ export class FFmpegComposer implements ComposerPort {
 			throw new Error('At least one background clip is required')
 		}
 
-		const primaryClipUrl = input.backgroundClipUrls.find((url) => typeof url === 'string' && url.trim().length > 0)
+		const primaryClipUrl = input.backgroundClipUrls.find(
+			(url) => typeof url === 'string' && url.trim().length > 0,
+		)
 		if (!primaryClipUrl) {
 			throw new Error('No valid background clip URL available')
 		}

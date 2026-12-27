@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
+	clearLogContext,
 	getLogContext,
+	removeLogContextKeys,
 	setLogContext,
 	updateLogContext,
-	removeLogContextKeys,
-	clearLogContext,
 	withLogContext,
 	withLogContextAsync,
 } from './context-logger.js'

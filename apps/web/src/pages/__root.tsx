@@ -1,8 +1,8 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+import { CreditBalanceBadge } from '@/features/payment/credit-balance-badge'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { Link, Outlet, createRootRoute } from '@tanstack/react-router'
 import type { JSX } from 'react'
 import { queryClient } from '../lib/query-client'
-import { CreditBalanceBadge } from '@/features/payment/credit-balance-badge'
 
 export const Route = createRootRoute({
 	component: RootComponent,

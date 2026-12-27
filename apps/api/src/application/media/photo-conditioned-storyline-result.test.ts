@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+	type GeminiGenerateContentResponse,
+	type PhotoConditionedStorylineResponse,
+	type ResponsesApiBody,
 	buildDerivedShortformFromPhotoStorylineCandidate,
 	buildPhotoConditionedStorylineJsonSchema,
 	buildPhotoConditionedStorylineMarkdown,
@@ -7,9 +10,6 @@ import {
 	extractResponseText,
 	parsePhotoConditionedStorylineResponse,
 	selectRecommendedStorylineCandidate,
-	type GeminiGenerateContentResponse,
-	type PhotoConditionedStorylineResponse,
-	type ResponsesApiBody,
 } from './photo-conditioned-storyline-result.js'
 
 const responseFixture: PhotoConditionedStorylineResponse = {
@@ -26,14 +26,8 @@ const responseFixture: PhotoConditionedStorylineResponse = {
 		reasoning: ['랩 구조와 허리선이 첫 메시지로 읽힌다'],
 		confidence: 'HIGH',
 		recommendedScenarioWrappers: ['TRANSITION_LOOK', 'WHAT_I_WORE_TO_X'],
-		recommendedStorylineTypes: [
-			'DETAIL_TO_SILHOUETTE_REVEAL',
-			'THREE_OCCASION_LOOKBOOK',
-		],
-		recommendedMessageSpines: [
-			'DETAIL_SILHOUETTE_DECISION',
-			'QUESTION_PROOF_CHOICE',
-		],
+		recommendedStorylineTypes: ['DETAIL_TO_SILHOUETTE_REVEAL', 'THREE_OCCASION_LOOKBOOK'],
+		recommendedMessageSpines: ['DETAIL_SILHOUETTE_DECISION', 'QUESTION_PROOF_CHOICE'],
 	},
 	candidates: [
 		{
@@ -217,9 +211,7 @@ describe('photo-conditioned storyline result helpers', () => {
 	})
 
 	it('derives full-flow shortform fields from the selected candidate', () => {
-		const derived = buildDerivedShortformFromPhotoStorylineCandidate(
-			responseFixture.candidates[0]!,
-		)
+		const derived = buildDerivedShortformFromPhotoStorylineCandidate(responseFixture.candidates[0]!)
 
 		expect(derived).toMatchObject({
 			messageSpineId: 'DETAIL_SILHOUETTE_DECISION',

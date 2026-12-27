@@ -50,7 +50,8 @@ const VALIDATION_CASES = {
 		},
 	},
 	orchestrator: {
-		description: 'Fashion request with persona/creative context should resolve to orchestrator-workers.',
+		description:
+			'Fashion request with persona/creative context should resolve to orchestrator-workers.',
 		payload: {
 			stylePreset: 'TRENDY',
 			platforms: ['TIKTOK', 'INSTAGRAM_REELS'],
@@ -106,7 +107,12 @@ const VALIDATION_CASES = {
 			workflow: 'ORCHESTRATOR_WORKERS',
 			shortformWorkflow: false,
 			wearableComposite: true,
-			stepIncludes: ['route_request', 'wearable_composite_worker', 'video_generation_worker', 'quality_gate'],
+			stepIncludes: [
+				'route_request',
+				'wearable_composite_worker',
+				'video_generation_worker',
+				'quality_gate',
+			],
 		},
 	},
 	'manual-baseline': {
@@ -152,10 +158,9 @@ export function getValidationCase(name) {
 export function buildValidationPayload(name, options = {}) {
 	const validationCase = getValidationCase(name)
 	const imageUrl = options.imageUrl?.trim() ? options.imageUrl.trim() : DEFAULT_IMAGE_URL
-	const idempotencyKey =
-		options.idempotencyKey?.trim()
-			? options.idempotencyKey.trim()
-			: `agentic-${name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+	const idempotencyKey = options.idempotencyKey?.trim()
+		? options.idempotencyKey.trim()
+		: `agentic-${name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
 	return {
 		imageUrl,

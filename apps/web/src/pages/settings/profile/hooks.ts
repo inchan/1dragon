@@ -1,7 +1,7 @@
+import type { UpdateProfileRequest, UserProfile } from '@1dragon/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../../lib/api'
-import type { UpdateProfileRequest, UserProfile } from '@1dragon/shared'
 
 const PROFILE_QUERY_KEY = ['profile'] as const
 
@@ -18,9 +18,7 @@ export function useProfile(): ReturnType<typeof useQuery<UserProfile, Error>> {
 			try {
 				return await api.getProfile()
 			} catch (error) {
-				throw new Error(
-					error instanceof Error ? error.message : t('profile.fetchError'),
-				)
+				throw new Error(error instanceof Error ? error.message : t('profile.fetchError'))
 			}
 		},
 	})
@@ -33,7 +31,9 @@ interface UseUpdateProfileOptions {
 
 export function useUpdateProfile(
 	options: UseUpdateProfileOptions = {},
-): ReturnType<typeof useMutation<UserProfile, Error, UpdateProfileRequest, UseUpdateProfileContext>> {
+): ReturnType<
+	typeof useMutation<UserProfile, Error, UpdateProfileRequest, UseUpdateProfileContext>
+> {
 	const { t } = useTranslation()
 	const queryClient = useQueryClient()
 
@@ -42,9 +42,7 @@ export function useUpdateProfile(
 			try {
 				return await api.updateProfile(data)
 			} catch (error) {
-				throw new Error(
-					error instanceof Error ? error.message : t('profile.updateError'),
-				)
+				throw new Error(error instanceof Error ? error.message : t('profile.updateError'))
 			}
 		},
 		onMutate: async (newData) => {

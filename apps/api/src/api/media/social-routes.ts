@@ -1,11 +1,13 @@
-import { Hono } from 'hono'
-import { ErrorCode } from '@1dragon/shared'
 import { logger } from '@/infrastructure/logging/index.js'
+import type {
+	MetaGraphAdapter,
+	TikTokBusinessAdapter,
+} from '@/infrastructure/providers/social/index.js'
 import { redisConnection } from '@/infrastructure/queue/bullmq.config.js'
-import { config } from '@/shared/config.js'
 import type { RedisSocialTokenRepository } from '@/infrastructure/social/redis-social-token.repository.js'
-import type { MetaGraphAdapter, TikTokBusinessAdapter } from '@/infrastructure/providers/social/index.js'
-import { generateOAuthState, saveOAuthState, verifyOAuthState } from './oauth-state.js'
+import { config } from '@/shared/config.js'
+import { ErrorCode } from '@1dragon/shared'
+import { Hono } from 'hono'
 import {
 	UNAUTHORIZED_RESPONSE,
 	connectPayloadSchema,
@@ -14,6 +16,7 @@ import {
 	sharePayloadSchema,
 	shareWithRetry,
 } from './helpers.js'
+import { generateOAuthState, saveOAuthState, verifyOAuthState } from './oauth-state.js'
 
 const DEFAULT_WEB_URL = 'http://localhost:5173'
 
@@ -92,7 +95,10 @@ export function createSocialSubRouter(deps: {
 
 		const tiktokStateResult = await verifyOAuthState(redisConnection, parsed.data.state, user.id)
 		if (!tiktokStateResult.valid) {
-			logger.warn({ reason: tiktokStateResult.reason, userId: user.id }, 'TikTok OAuth state verification failed')
+			logger.warn(
+				{ reason: tiktokStateResult.reason, userId: user.id },
+				'TikTok OAuth state verification failed',
+			)
 			return c.json(
 				{
 					success: false,
@@ -139,7 +145,10 @@ export function createSocialSubRouter(deps: {
 
 		const instagramStateResult = await verifyOAuthState(redisConnection, parsed.data.state, user.id)
 		if (!instagramStateResult.valid) {
-			logger.warn({ reason: instagramStateResult.reason, userId: user.id }, 'Instagram OAuth state verification failed')
+			logger.warn(
+				{ reason: instagramStateResult.reason, userId: user.id },
+				'Instagram OAuth state verification failed',
+			)
 			return c.json(
 				{
 					success: false,

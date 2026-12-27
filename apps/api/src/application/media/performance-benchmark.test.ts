@@ -1,6 +1,5 @@
 import { performance } from 'node:perf_hooks'
-import { PlanTier } from '@1dragon/shared'
-import { describe, expect, it } from 'vitest'
+import type { PromptCompileShotMapping } from '@/domain/media'
 import type {
 	BuildPromptInput,
 	ComposerPort,
@@ -8,7 +7,8 @@ import type {
 	PromptBuilderPort,
 	RemoveBgPort,
 } from '@/domain/media/ports.js'
-import type { PromptCompileShotMapping } from '@/domain/media'
+import { PlanTier } from '@1dragon/shared'
+import { describe, expect, it } from 'vitest'
 import { GenerateVideoUseCase } from './generate-video.usecase.js'
 import { QualityControlService } from './quality-control.js'
 

@@ -6,7 +6,8 @@ export interface SelectOption {
 	label: string
 }
 
-export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange'> {
+export interface SelectProps
+	extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange'> {
 	options: SelectOption[]
 	onChange?: (value: string) => void
 	placeholder?: string

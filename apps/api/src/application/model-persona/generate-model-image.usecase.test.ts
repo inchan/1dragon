@@ -1,5 +1,3 @@
-import { ProductCategory } from '@1dragon/shared'
-import { describe, expect, it } from 'vitest'
 import type {
 	ModelImageGenerationInput,
 	ModelImageGenerationOutput,
@@ -9,14 +7,19 @@ import type {
 	PersonaSelectionCreateInput,
 	PersonaSelectionRecord,
 } from '@/domain/model-persona/ports.js'
+import { ProductCategory } from '@1dragon/shared'
+import { describe, expect, it } from 'vitest'
 import { CompositeQualityValidator } from './composite-quality-validator.js'
 import { GenerateModelImageUseCase } from './generate-model-image.usecase.js'
 
 class StubModelImageGenerator implements ModelImageGeneratorPort {
 	public constructor(private readonly responses: ModelImageGenerationOutput[]) {}
 
-	public async generateComposite(input: ModelImageGenerationInput): Promise<ModelImageGenerationOutput> {
-		const response = this.responses[input.retryAttempt ?? 0] ?? this.responses[this.responses.length - 1]
+	public async generateComposite(
+		input: ModelImageGenerationInput,
+	): Promise<ModelImageGenerationOutput> {
+		const response =
+			this.responses[input.retryAttempt ?? 0] ?? this.responses[this.responses.length - 1]
 		if (!response) {
 			throw new Error('No stub response configured')
 		}
@@ -49,7 +52,11 @@ class InMemorySelectionRepository implements ModelPersonaSelectionRepository {
 		return this.records.find((record) => record.jobId === jobId) ?? null
 	}
 
-	public async findByUserId(userId: string, limit: number, offset: number): Promise<{ items: PersonaSelectionRecord[]; total: number }> {
+	public async findByUserId(
+		userId: string,
+		limit: number,
+		offset: number,
+	): Promise<{ items: PersonaSelectionRecord[]; total: number }> {
 		const items = this.records.filter((record) => record.userId === userId)
 		return {
 			items: items.slice(offset, offset + limit),

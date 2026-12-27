@@ -1,17 +1,17 @@
-import { and, count, desc, eq } from 'drizzle-orm'
-import { Platform } from '@1dragon/shared'
 import type {
 	VideoJobCreateInput,
+	VideoJobHistoryQuery,
 	VideoJobRecord,
 	VideoJobRepository,
 	VideoVariantCreateInput,
 	VideoVariantRecord,
 	VideoVariantRepository,
-	VideoJobHistoryQuery,
 } from '@/domain/media/ports.js'
+import { logger } from '@/infrastructure/logging/logger.js'
+import { Platform } from '@1dragon/shared'
+import { and, count, desc, eq } from 'drizzle-orm'
 import { db } from '../db.js'
 import { videoJobs, videoVariants } from '../schema.js'
-import { logger } from '@/infrastructure/logging/logger.js'
 
 const VALID_PLATFORMS = new Set<string>(Object.values(Platform))
 
@@ -69,7 +69,7 @@ export class VideoJobRepositoryImpl implements VideoJobRepository {
 				inputImageUrl: input.inputImageUrl,
 				productAnalysisId: input.productAnalysisId ?? null,
 				modelPersonaSelectionId: input.modelPersonaSelectionId ?? null,
-				status: (input.status ?? 'QUEUED') as typeof videoJobs.$inferInsert['status'],
+				status: (input.status ?? 'QUEUED') as (typeof videoJobs.$inferInsert)['status'],
 				retryCount: input.retryCount ?? 0,
 			})
 			.returning()
@@ -100,7 +100,7 @@ export class VideoJobRepositoryImpl implements VideoJobRepository {
 		readonly completedAt?: Date
 	}): Promise<VideoJobRecord | null> {
 		const updates: Partial<typeof videoJobs.$inferInsert> = {
-			status: input.status as typeof videoJobs.$inferInsert['status'],
+			status: input.status as (typeof videoJobs.$inferInsert)['status'],
 			updatedAt: new Date(),
 		}
 

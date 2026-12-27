@@ -1,6 +1,4 @@
-import { Mood, ProductCategory, StylePreset } from '@1dragon/shared'
-import { ProductAnalysis, MoodVO, KeywordVO, StylePresetVO } from '@/domain/product/entities.js'
-import { logger } from '../../infrastructure/logging/index.js'
+import { KeywordVO, MoodVO, ProductAnalysis, StylePresetVO } from '@/domain/product/entities.js'
 import type {
 	ImageEnhancerInput,
 	ImageEnhancerOutput,
@@ -13,6 +11,8 @@ import type {
 	VisionAnalyzerInput,
 	VisionAnalyzerPort,
 } from '@/domain/product/ports.js'
+import { Mood, ProductCategory, StylePreset } from '@1dragon/shared'
+import { logger } from '../../infrastructure/logging/index.js'
 
 type AnalyzeImageInput = {
 	readonly userId: string
@@ -101,13 +101,18 @@ function toEnumValue<T extends string>(value: string, allowed: readonly T[]): T 
 	return fallback
 }
 
-function normalizeVisionRequest(input: AnalyzeImageInput, normalizedResolution: { width: number; height: number }): VisionAnalyzerInput {
+function normalizeVisionRequest(
+	input: AnalyzeImageInput,
+	normalizedResolution: { width: number; height: number },
+): VisionAnalyzerInput {
 	const baseRequest: VisionAnalyzerInput = {
 		imageUrl: input.imageUrl,
 		resolution: normalizedResolution,
 	}
 
-	return input.categoryHint === undefined ? baseRequest : { ...baseRequest, categoryHint: input.categoryHint }
+	return input.categoryHint === undefined
+		? baseRequest
+		: { ...baseRequest, categoryHint: input.categoryHint }
 }
 
 export class AnalyzeImageUseCase {
@@ -130,7 +135,9 @@ export class AnalyzeImageUseCase {
 					userId: input.userId,
 					imageUrl: input.imageUrl,
 					category: toEnumValue(visionResult.category, Object.values(ProductCategory)),
-					keywords: normalizeKeywords(visionResult.keywords).map((keyword) => new KeywordVO(keyword)),
+					keywords: normalizeKeywords(visionResult.keywords).map(
+						(keyword) => new KeywordVO(keyword),
+					),
 					moods: [new MoodVO(mapMoodValue(visionResult.moods[0] ?? Mood.PROFESSIONAL))],
 					colors: visionResult.colors,
 					targetAudience: visionResult.targetAudience,
@@ -177,7 +184,8 @@ export class AnalyzeImageUseCase {
 				moods: [new MoodVO(mapMoodValue(visionResult.moods[0] ?? Mood.PROFESSIONAL))],
 				colors: visionResult.colors,
 				targetAudience: visionResult.targetAudience,
-				suggestedStyles: normalizedStyles.map((style) => new StylePresetVO(toEnumValue(style, Object.values(StylePreset))),
+				suggestedStyles: normalizedStyles.map(
+					(style) => new StylePresetVO(toEnumValue(style, Object.values(StylePreset))),
 				),
 				confidenceScore: clampConfidence(visionResult.confidence),
 				isProductImage: true,
@@ -203,7 +211,10 @@ export class AnalyzeImageUseCase {
 		}
 	}
 
-	private getTargetResolution(resolution: { width: number; height: number }): ImageEnhancerInput['targetResolution'] {
+	private getTargetResolution(resolution: {
+		width: number
+		height: number
+	}): ImageEnhancerInput['targetResolution'] {
 		if (resolution.width >= 720 && resolution.height >= 720) {
 			return undefined
 		}

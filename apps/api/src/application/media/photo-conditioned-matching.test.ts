@@ -1,13 +1,11 @@
-import { describe, expect, it } from 'vitest'
 import type { StoryBrief } from '@/domain/media/planning.js'
+import { describe, expect, it } from 'vitest'
 import {
 	buildPhotoConditionedConceptCandidates,
 	deriveProductImageDiagnosis,
 } from './photo-conditioned-matching.js'
 
-function buildFashionBrief(
-	overrides: Partial<StoryBrief> = {},
-): StoryBrief {
+function buildFashionBrief(overrides: Partial<StoryBrief> = {}): StoryBrief {
 	return {
 		targetViewer: '짧은 시간 안에 핏과 분위기를 확인하고 싶은 숏폼 패션 소비자',
 		corePromise: '사선 랩과 허리선이 실루엣을 정리하는 원피스',

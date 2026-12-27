@@ -1,8 +1,8 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { config } from '../../shared/config.js'
-import { db } from '../persistence/db.js'
 import { logger } from '../logging/index.js'
+import { db } from '../persistence/db.js'
 import * as authSchema from './schema.js'
 
 /**
@@ -149,11 +149,14 @@ export const auth = betterAuth({
 
 					try {
 						// Better Auth user → 앱 users 테이블 동기화
-						await db.insert(users).values({
-							id: user.id,
-							email: user.email,
-							name: user.name,
-						}).onConflictDoNothing()
+						await db
+							.insert(users)
+							.values({
+								id: user.id,
+								email: user.email,
+								name: user.name,
+							})
+							.onConflictDoNothing()
 
 						// Free 플랜 조회 및 구독 생성
 						const freePlan = await db.query.plans.findFirst({

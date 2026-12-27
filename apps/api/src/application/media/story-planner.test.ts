@@ -60,9 +60,7 @@ describe('story planner', () => {
 		expect(second.selectedConcept.family).not.toBe(first.selectedConcept.family)
 		expect(second.selectedConcept.hook).not.toBe(first.selectedConcept.hook)
 		expect(second.selectedConcept.proofBeat).not.toBe(first.selectedConcept.proofBeat)
-		expect(second.selectedConcept.emotionalPayoff).not.toBe(
-			first.selectedConcept.emotionalPayoff,
-		)
+		expect(second.selectedConcept.emotionalPayoff).not.toBe(first.selectedConcept.emotionalPayoff)
 	})
 
 	it('honors an explicitly requested concept family for regeneration', () => {

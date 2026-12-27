@@ -1,10 +1,3 @@
-import { and, count, desc, eq } from 'drizzle-orm'
-import {
-	AgeRange,
-	Gender,
-	type AgeRange as AgeRangeType,
-	type Gender as GenderType,
-} from '@1dragon/shared'
 import type {
 	BodyType,
 	ModelPersonaPresetRepository,
@@ -15,6 +8,13 @@ import type {
 	PersonaSelectionRecord,
 	PersonaStyle,
 } from '@/domain/model-persona/ports.js'
+import {
+	AgeRange,
+	type AgeRange as AgeRangeType,
+	Gender,
+	type Gender as GenderType,
+} from '@1dragon/shared'
+import { and, count, desc, eq } from 'drizzle-orm'
 import { db } from '../db.js'
 import { modelPersonaPresets, modelPersonaSelections } from '../schema.js'
 
@@ -79,7 +79,9 @@ function mapPresetRecord(row: typeof modelPersonaPresets.$inferSelect): PersonaP
 	}
 }
 
-function mapSelectionRecord(row: typeof modelPersonaSelections.$inferSelect): PersonaSelectionRecord {
+function mapSelectionRecord(
+	row: typeof modelPersonaSelections.$inferSelect,
+): PersonaSelectionRecord {
 	return {
 		id: row.id,
 		userId: row.userId,

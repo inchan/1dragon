@@ -44,9 +44,15 @@ function extractVideoUri(data: Record<string, unknown>): string | null {
 
 	const responseRecord = responseField as Record<string, unknown>
 
-	if (responseRecord.generateVideoResponse && typeof responseRecord.generateVideoResponse === 'object') {
+	if (
+		responseRecord.generateVideoResponse &&
+		typeof responseRecord.generateVideoResponse === 'object'
+	) {
 		const generateVideoResponse = responseRecord.generateVideoResponse as Record<string, unknown>
-		if (Array.isArray(generateVideoResponse.generatedSamples) && generateVideoResponse.generatedSamples.length > 0) {
+		if (
+			Array.isArray(generateVideoResponse.generatedSamples) &&
+			generateVideoResponse.generatedSamples.length > 0
+		) {
 			const firstSample = generateVideoResponse.generatedSamples[0] as Record<string, unknown>
 			const video = firstSample.video
 			if (video && typeof video === 'object') {
@@ -58,7 +64,10 @@ function extractVideoUri(data: Record<string, unknown>): string | null {
 		}
 	}
 
-	if (Array.isArray(responseRecord.generatedSamples) && responseRecord.generatedSamples.length > 0) {
+	if (
+		Array.isArray(responseRecord.generatedSamples) &&
+		responseRecord.generatedSamples.length > 0
+	) {
 		const firstSample = responseRecord.generatedSamples[0] as Record<string, unknown>
 		const video = firstSample.video
 		if (video && typeof video === 'object') {
@@ -113,7 +122,8 @@ async function main(): Promise<void> {
 
 	const imagePath = ensureReadableFile(imageArg)
 	const prompt = getStringArg(args, 'prompt', DEFAULT_PROMPT) ?? DEFAULT_PROMPT
-	const aspectRatio = getStringArg(args, 'aspect-ratio', DEFAULT_ASPECT_RATIO) ?? DEFAULT_ASPECT_RATIO
+	const aspectRatio =
+		getStringArg(args, 'aspect-ratio', DEFAULT_ASPECT_RATIO) ?? DEFAULT_ASPECT_RATIO
 	const durationSeconds = getNumberArg(args, 'duration-seconds', DEFAULT_DURATION_SECONDS)
 	const resolution = getStringArg(args, 'resolution')
 	const model = getStringArg(args, 'model', DEFAULT_MODEL) ?? DEFAULT_MODEL
@@ -197,7 +207,11 @@ async function main(): Promise<void> {
 		if (operationData.error && typeof operationData.error === 'object') {
 			writeJson(path.join(run.runDir, 'provider-final-response.json'), operationData)
 			const errorRecord = operationData.error as Record<string, unknown>
-			throw new Error(typeof errorRecord.message === 'string' ? errorRecord.message : 'Gemini Veo operation failed')
+			throw new Error(
+				typeof errorRecord.message === 'string'
+					? errorRecord.message
+					: 'Gemini Veo operation failed',
+			)
 		}
 
 		if (operationData.done === true) {

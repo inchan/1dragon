@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import type { StylePreset } from '@1dragon/shared'
 import type {
 	ConceptCandidate,
 	CreativeContext,
@@ -9,6 +8,7 @@ import type {
 	StoryConceptFamily,
 } from '@/domain/media/planning.js'
 import { STORY_CONCEPT_FAMILIES } from '@/domain/media/planning.js'
+import type { StylePreset } from '@1dragon/shared'
 
 type StoryPlannerInput = {
 	readonly jobId: string
@@ -68,7 +68,10 @@ function hashIndex(seed: string, modulo: number): number {
 	return Number.parseInt(hex, 16) % modulo
 }
 
-function buildTargetViewer(input: { productCategory: string; moods: ReadonlyArray<string> }): string {
+function buildTargetViewer(input: {
+	productCategory: string
+	moods: ReadonlyArray<string>
+}): string {
 	switch (input.productCategory.trim().toUpperCase()) {
 		case 'FASHION':
 			return '짧은 시간 안에 핏과 분위기를 확인하고 싶은 숏폼 패션 소비자'
@@ -294,7 +297,8 @@ function buildShotCards(input: {
 	selectedConcept: ConceptCandidate
 	targetClipCount: number
 }): ReadonlyArray<ShotCard> {
-	const location = cleanText(input.brief.creativeContext?.location) || '숏폼 피드 친화적인 일상 공간'
+	const location =
+		cleanText(input.brief.creativeContext?.location) || '숏폼 피드 친화적인 일상 공간'
 	const visualStyle = cleanText(input.brief.creativeContext?.visualStyle) || input.brief.tone
 	const hookCard: ShotCard = {
 		id: 'shot-hook',

@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
+import { logger } from '../../logging/index.js'
 import { closeConnection, db } from '../db.js'
 import { modelPersonaPresets } from '../schema.js'
-import { logger } from '../../logging/index.js'
 
 const GENDERS = ['FEMALE', 'MALE'] as const
 const AGE_RANGES = ['YOUNG_ADULT', 'ADULT', 'MIDDLE_AGED'] as const
@@ -32,7 +32,9 @@ type PersonaSeed = {
 	previewImageUrl: string
 }
 
-function buildPromptTemplate(seed: Pick<PersonaSeed, 'gender' | 'ageRange' | 'bodyType' | 'style'>): string {
+function buildPromptTemplate(
+	seed: Pick<PersonaSeed, 'gender' | 'ageRange' | 'bodyType' | 'style'>,
+): string {
 	return [
 		`Create a photorealistic ${seed.gender.toLowerCase()} ${seed.ageRange.toLowerCase()} model`,
 		`with ${seed.bodyType.toLowerCase()} body type and ${seed.style.toLowerCase()} styling`,

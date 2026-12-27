@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { type Page, expect, test } from '@playwright/test'
 
 const FAKE_IMAGE = {
 	name: 'product.png',
@@ -95,7 +95,9 @@ async function moveToStyleStep(page: Page, productName: string): Promise<void> {
 	await page.getByPlaceholder('상품명').fill(productName)
 	await page.getByRole('button', { name: '다음: 분석' }).click()
 	await page.getByRole('button', { name: '분석 시작' }).click()
-	await expect(page.getByRole('button', { name: '다음: 스타일/카피' })).toBeVisible({ timeout: 10000 })
+	await expect(page.getByRole('button', { name: '다음: 스타일/카피' })).toBeVisible({
+		timeout: 10000,
+	})
 	await page.getByRole('button', { name: '다음: 스타일/카피' }).click()
 }
 

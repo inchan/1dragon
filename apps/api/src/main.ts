@@ -3,10 +3,19 @@ import { captureException, initSentry } from './sentry.js'
 initSentry()
 
 import { serve } from '@hono/node-server'
+import type { Worker } from 'bullmq'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { type Worker } from 'bullmq'
-import { config } from './shared/config.js'
+import { createMediaRouter } from './api/media/routes.js'
+import { createPaymentsRouter } from './api/payments/routes.js'
+import { createProductsRouter } from './api/products/routes.js'
+import { createUsersRouter } from './api/users/routes.js'
+import { authMiddleware, setupAuthRoutes } from './infrastructure/auth/index.js'
+import { logger, requestLoggerMiddleware } from './infrastructure/logging/index.js'
+import {
+	closeOutboxDispatcher,
+	initializeOutboxDispatcher,
+} from './infrastructure/notification/outbox-dispatcher.js'
 import { closeConnection, testConnection } from './infrastructure/persistence/db.js'
 import { redisConnection } from './infrastructure/queue/bullmq.config.js'
 import { closeQueues } from './infrastructure/queue/bullmq.config.js'
@@ -14,24 +23,15 @@ import { createMediaAnalyzeWorker } from './infrastructure/queue/workers/media-a
 import { createMediaComposeWorker } from './infrastructure/queue/workers/media-compose.worker.js'
 import { createMediaGenerateWorker } from './infrastructure/queue/workers/media-generate.worker.js'
 import { createMediaRenderVariantWorker } from './infrastructure/queue/workers/media-render-variant.worker.js'
-import { setupAuthRoutes, authMiddleware } from './infrastructure/auth/index.js'
-import { requestLoggerMiddleware, logger } from './infrastructure/logging/index.js'
-import { createUsersRouter } from './api/users/routes.js'
-import { createPaymentsRouter } from './api/payments/routes.js'
-import { createMediaRouter } from './api/media/routes.js'
-import { createProductsRouter } from './api/products/routes.js'
 import {
-	initializeAccountCleanupScheduler,
 	closeAccountCleanupScheduler,
+	initializeAccountCleanupScheduler,
 } from './infrastructure/scheduler/account-cleanup.js'
 import {
-	initializeSubscriptionRetryScheduler,
 	closeSubscriptionRetryScheduler,
+	initializeSubscriptionRetryScheduler,
 } from './infrastructure/scheduler/subscription-retry.js'
-import {
-	initializeOutboxDispatcher,
-	closeOutboxDispatcher,
-} from './infrastructure/notification/outbox-dispatcher.js'
+import { config } from './shared/config.js'
 
 const app = new Hono()
 
@@ -141,7 +141,10 @@ async function initializeWorkers(): Promise<void> {
 
 	for (const worker of workers) {
 		worker.on('error', (error) => {
-			logger.error({ error: error instanceof Error ? error.message : String(error) }, 'Worker error')
+			logger.error(
+				{ error: error instanceof Error ? error.message : String(error) },
+				'Worker error',
+			)
 		})
 		worker.on('failed', (job, error) => {
 			logger.error(

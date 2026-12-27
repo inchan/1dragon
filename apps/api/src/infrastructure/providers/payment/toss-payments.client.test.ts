@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { TossPaymentsApiError, TossPaymentsClient } from './toss-payments.client.js'
+import { type TossPaymentsApiError, TossPaymentsClient } from './toss-payments.client.js'
 
 describe('TossPaymentsClient', () => {
 	afterEach(() => {

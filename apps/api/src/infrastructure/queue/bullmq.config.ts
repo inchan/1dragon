@@ -1,16 +1,16 @@
-import { Queue, type Job, type QueueOptions } from 'bullmq'
-import IORedis from 'ioredis'
+import { MediaReliabilityPolicyService } from '@/domain/media/services.js'
 import type {
 	AgenticExecutionPlan,
 	AgenticMode,
 	PlanTier,
 	StoryConceptFamily,
 } from '@1dragon/shared'
-import { MediaReliabilityPolicyService } from '@/domain/media/services.js'
+import { type Job, Queue, type QueueOptions } from 'bullmq'
+import ioRedis from 'ioredis'
 import { config } from '../../shared/config.js'
 
 // Redis connection singleton
-export const redisConnection = new IORedis(config.REDIS_URL, {
+export const redisConnection = new ioRedis(config.REDIS_URL, {
 	maxRetriesPerRequest: null,
 	enableReadyCheck: false,
 })
@@ -70,10 +70,7 @@ const deadLetterQueueOptions: QueueOptions = {
 export const queues = {
 	[QueueName.MEDIA_ANALYZE]: new Queue(QueueName.MEDIA_ANALYZE, defaultQueueOptions),
 	[QueueName.MEDIA_GENERATE]: new Queue(QueueName.MEDIA_GENERATE, defaultQueueOptions),
-	[QueueName.MEDIA_GENERATE_DLQ]: new Queue(
-		QueueName.MEDIA_GENERATE_DLQ,
-		deadLetterQueueOptions,
-	),
+	[QueueName.MEDIA_GENERATE_DLQ]: new Queue(QueueName.MEDIA_GENERATE_DLQ, deadLetterQueueOptions),
 	[QueueName.MEDIA_COMPOSE]: new Queue(QueueName.MEDIA_COMPOSE, defaultQueueOptions),
 	[QueueName.MEDIA_RENDER_VARIANT]: new Queue(QueueName.MEDIA_RENDER_VARIANT, defaultQueueOptions),
 	[QueueName.NOTIFICATION_DISPATCH]: new Queue(
@@ -128,7 +125,11 @@ export interface MediaGenerateJobData {
 export interface MediaGenerateDlqJobData {
 	jobId: string
 	userId: string
-	reason: 'MAX_ATTEMPTS_EXCEEDED' | 'NON_RETRYABLE_PROVIDER_ERROR' | 'PROVIDER_CHAIN_EXHAUSTED' | 'UNKNOWN'
+	reason:
+		| 'MAX_ATTEMPTS_EXCEEDED'
+		| 'NON_RETRYABLE_PROVIDER_ERROR'
+		| 'PROVIDER_CHAIN_EXHAUSTED'
+		| 'UNKNOWN'
 	errorMessage: string
 	attemptsMade: number
 	maxAttempts: number

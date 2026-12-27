@@ -1,7 +1,5 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { PlanTier } from '@1dragon/shared'
-import { describe, expect, it } from 'vitest'
 import type {
 	ComposerPort,
 	I2VGenerateOutput,
@@ -9,6 +7,8 @@ import type {
 	RemoveBgPort,
 } from '@/domain/media/ports.js'
 import { PromptBuilder } from '@/infrastructure/media/prompt-builder.js'
+import { PlanTier } from '@1dragon/shared'
+import { describe, expect, it } from 'vitest'
 import { GenerateVideoUseCase } from './generate-video.usecase.js'
 import { QualityControlService } from './quality-control.js'
 
@@ -436,9 +436,7 @@ describe('영상 생성 파이프라인 통합 테스트', () => {
 			expect(removeBg.calls[0]?.imageUrl).toBe('https://cdn.test/original.png')
 
 			// I2V 라우터에 배경 제거된 URL 전달
-			expect(router.calls[0]?.imageUrl).toBe(
-				'https://cdn.test/original.png?bg_removed=true',
-			)
+			expect(router.calls[0]?.imageUrl).toBe('https://cdn.test/original.png?bg_removed=true')
 		})
 	})
 })

@@ -1,8 +1,8 @@
-import { Worker, Queue, type Job, type QueueOptions } from 'bullmq'
-import { redisConnection } from '../queue/bullmq.config.js'
+import { isErr, isOk } from '@1dragon/shared'
+import { type Job, Queue, type QueueOptions, Worker } from 'bullmq'
 import { cleanupExpiredAccounts } from '../../api/users/controller.js'
-import { isOk, isErr } from '@1dragon/shared'
 import { logger } from '../logging/index.js'
+import { redisConnection } from '../queue/bullmq.config.js'
 
 /**
  * 계정 정리 스케줄러 큐 이름

@@ -1,18 +1,18 @@
+import { relations } from 'drizzle-orm'
 import {
+	boolean,
+	index,
+	integer,
+	jsonb,
+	pgEnum,
 	pgTable,
-	uuid,
+	real,
 	text,
 	timestamp,
-	integer,
-	boolean,
-	jsonb,
-	real,
-	varchar,
-	index,
 	uniqueIndex,
-	pgEnum,
+	uuid,
+	varchar,
 } from 'drizzle-orm/pg-core'
-import { relations } from 'drizzle-orm'
 
 export * from './catalog-schema'
 
@@ -159,7 +159,12 @@ export const subscriptions = pgTable(
 
 // ── Payment Transactions ─────────────────────────────────────────────────────
 
-export const paymentStatusEnum = pgEnum('payment_status', ['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED'])
+export const paymentStatusEnum = pgEnum('payment_status', [
+	'PENDING',
+	'SUCCEEDED',
+	'FAILED',
+	'REFUNDED',
+])
 
 export const paymentTransactions = pgTable(
 	'payment_transactions',

@@ -55,12 +55,7 @@ describe('resolveAgenticExecutionPlan', () => {
 			'Think in stages before generating',
 		)
 		expect(plan.mission.purpose).toContain('conversion-focused asset')
-		expect(plan.steps).toEqual([
-			'analyze_brief',
-			'build_prompt',
-			'generate_video',
-			'quality_gate',
-		])
+		expect(plan.steps).toEqual(['analyze_brief', 'build_prompt', 'generate_video', 'quality_gate'])
 		expect(plan.features).toEqual({
 			evaluator: true,
 			shortformWorkflow: false,
@@ -87,15 +82,15 @@ describe('resolveAgenticExecutionPlan', () => {
 		expect(plan.reasoning).toContain(
 			'Persona or creative context requires expert-style orchestration.',
 		)
-		expect(plan.reasoning).toContain(
-			'Multiple delivery targets benefit from routed orchestration.',
-		)
+		expect(plan.reasoning).toContain('Multiple delivery targets benefit from routed orchestration.')
 		expect(plan.mission.soul).toContain('creative team')
 		expect(plan.mission.purpose).toContain('multiple surfaces')
 		expect(plan.mission.philosophy).toContain(
 			'Keep one core story while adapting framing and pacing to each destination surface.',
 		)
-		expect(plan.mission.goals.map((goal) => goal.name)).toContain('Land a full short-form story arc')
+		expect(plan.mission.goals.map((goal) => goal.name)).toContain(
+			'Land a full short-form story arc',
+		)
 		expect(plan.steps).toEqual([
 			'route_request',
 			'shortform_planner_worker',
@@ -123,7 +118,9 @@ describe('resolveAgenticExecutionPlan', () => {
 		expect(plan.mission.philosophy).toContain(
 			'Honor the user-selected workflow, then self-manage each stage rigorously until the quality gate decides the outcome.',
 		)
-		expect(plan.mission.goals.map((goal) => goal.name)).toContain('Land a full short-form story arc')
+		expect(plan.mission.goals.map((goal) => goal.name)).toContain(
+			'Land a full short-form story arc',
+		)
 		expect(plan.features).toEqual({
 			evaluator: true,
 			shortformWorkflow: true,
@@ -145,9 +142,7 @@ describe('resolveAgenticExecutionPlan', () => {
 			'video_generation_worker',
 			'quality_gate',
 		])
-		expect(plan.mission.goals.map((goal) => goal.name)).toContain(
-			'Humanize the context believably',
-		)
+		expect(plan.mission.goals.map((goal) => goal.name)).toContain('Humanize the context believably')
 		expect(plan.mission.successCriteria).toContain(
 			'Any wearable or persona context improves persuasion without overpowering the product.',
 		)

@@ -1,7 +1,7 @@
-import { PlanTier, type PlanTier as PlanTierType } from '@1dragon/shared'
-import { MediaReliabilityPolicyService } from '@/domain/media/services.js'
 import type { I2VGenerateInput, I2VGenerateOutput, I2VPort } from '@/domain/media/ports.js'
+import { MediaReliabilityPolicyService } from '@/domain/media/services.js'
 import { createChildLogger } from '@/infrastructure/logging/logger.js'
+import { PlanTier, type PlanTier as PlanTierType } from '@1dragon/shared'
 import { I2VProviderError, type I2VProviderName } from './base-provider.js'
 
 export type CircuitState = 'CLOSED' | 'OPEN' | 'HALF_OPEN'
@@ -57,10 +57,34 @@ export class ProviderRouter {
 		} = {},
 	) {
 		this.circuitBreaker = {
-			RUNWAY: { state: 'CLOSED', consecutiveFailures: 0, openedAt: null, halfOpenAttempts: 0, halfOpenSuccesses: 0 },
-			HAILUO: { state: 'CLOSED', consecutiveFailures: 0, openedAt: null, halfOpenAttempts: 0, halfOpenSuccesses: 0 },
-			GEMINI_VEO: { state: 'CLOSED', consecutiveFailures: 0, openedAt: null, halfOpenAttempts: 0, halfOpenSuccesses: 0 },
-			MINIMAX: { state: 'CLOSED', consecutiveFailures: 0, openedAt: null, halfOpenAttempts: 0, halfOpenSuccesses: 0 },
+			RUNWAY: {
+				state: 'CLOSED',
+				consecutiveFailures: 0,
+				openedAt: null,
+				halfOpenAttempts: 0,
+				halfOpenSuccesses: 0,
+			},
+			HAILUO: {
+				state: 'CLOSED',
+				consecutiveFailures: 0,
+				openedAt: null,
+				halfOpenAttempts: 0,
+				halfOpenSuccesses: 0,
+			},
+			GEMINI_VEO: {
+				state: 'CLOSED',
+				consecutiveFailures: 0,
+				openedAt: null,
+				halfOpenAttempts: 0,
+				halfOpenSuccesses: 0,
+			},
+			MINIMAX: {
+				state: 'CLOSED',
+				consecutiveFailures: 0,
+				openedAt: null,
+				halfOpenAttempts: 0,
+				halfOpenSuccesses: 0,
+			},
 		}
 	}
 
@@ -70,7 +94,10 @@ export class ProviderRouter {
 
 		for (const providerName of chain) {
 			if (!this.canAttempt(providerName)) {
-				this.logger.warn({ provider: providerName, state: this.circuitBreaker[providerName].state }, 'provider skipped by circuit breaker')
+				this.logger.warn(
+					{ provider: providerName, state: this.circuitBreaker[providerName].state },
+					'provider skipped by circuit breaker',
+				)
 				continue
 			}
 
@@ -84,7 +111,7 @@ export class ProviderRouter {
 				const prompt =
 					typeof input.prompt === 'string'
 						? input.prompt
-						: input.prompt[providerName] ?? input.prompt.RUNWAY
+						: (input.prompt[providerName] ?? input.prompt.RUNWAY)
 
 				const output = await provider.generate({
 					provider: providerName,
@@ -100,7 +127,9 @@ export class ProviderRouter {
 				return {
 					...output,
 					metadata: {
-						...(typeof output.metadata === 'object' && output.metadata !== null ? output.metadata : {}),
+						...(typeof output.metadata === 'object' && output.metadata !== null
+							? output.metadata
+							: {}),
 						attemptedProviders: [...attempted],
 						failoverCount: this.providerFailoverCount,
 						circuitBreakerState: this.getCircuitStates(),

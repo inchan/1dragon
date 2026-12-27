@@ -1,10 +1,21 @@
-import { useState, type JSX } from 'react'
-import { useTranslation } from 'react-i18next'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useMutation } from '@tanstack/react-query'
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Label, Select } from '@1dragon/ui'
-import { api } from '../../lib/api'
 import type { OnboardingRequest } from '@1dragon/shared'
+import {
+	Button,
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+	Input,
+	Label,
+	Select,
+} from '@1dragon/ui'
+import { useMutation } from '@tanstack/react-query'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { type JSX, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api } from '../../lib/api'
 
 export const Route = createFileRoute('/onboarding/')({
 	component: OnboardingPage,
@@ -232,9 +243,7 @@ function OnboardingPage(): JSX.Element {
 								/>
 							))}
 						</div>
-						<span className="text-sm text-muted-foreground">
-							{currentStep} / 3
-						</span>
+						<span className="text-sm text-muted-foreground">{currentStep} / 3</span>
 					</div>
 					<CardTitle className="mt-4">{getStepTitle()}</CardTitle>
 					<CardDescription>{getStepDescription()}</CardDescription>
@@ -243,7 +252,11 @@ function OnboardingPage(): JSX.Element {
 				<CardFooter className="flex justify-between">
 					<div>
 						{currentStep > 1 ? (
-							<Button variant="outline" onClick={handleBack} disabled={onboardingMutation.isPending}>
+							<Button
+								variant="outline"
+								onClick={handleBack}
+								disabled={onboardingMutation.isPending}
+							>
 								{t('common.back')}
 							</Button>
 						) : (
@@ -252,15 +265,12 @@ function OnboardingPage(): JSX.Element {
 							</Button>
 						)}
 					</div>
-					<Button
-						onClick={handleNext}
-						disabled={onboardingMutation.isPending}
-					>
+					<Button onClick={handleNext} disabled={onboardingMutation.isPending}>
 						{onboardingMutation.isPending
-						? t('common.loading')
-						: currentStep === 3
-							? t('onboarding.complete')
-							: t('common.next')}
+							? t('common.loading')
+							: currentStep === 3
+								? t('onboarding.complete')
+								: t('common.next')}
 					</Button>
 				</CardFooter>
 				{onboardingMutation.isError && (

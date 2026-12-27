@@ -1,4 +1,5 @@
 import {
+	type FashionMessageSpineId,
 	PHASE1_FASHION_MESSAGE_SPINES,
 	PHOTO_ACTION_FRAMES,
 	PHOTO_CONDITIONED_STORYLINE_TYPES,
@@ -6,7 +7,6 @@ import {
 	PHOTO_PLACE_FRAMES,
 	PHOTO_PROOF_GOALS,
 	PHOTO_SCENARIO_WRAPPERS,
-	type FashionMessageSpineId,
 	type PhotoActionFrame,
 	type PhotoConditionedStorylineType,
 	type PhotoMomentFrame,
@@ -58,9 +58,7 @@ function buildBeatRanges(durationSeconds: number): ReadonlyArray<BeatRange> {
 	]
 }
 
-function stringifySeedDiagnosis(
-	seedDiagnosis: Partial<ProductImageDiagnosis> | undefined,
-): string {
+function stringifySeedDiagnosis(seedDiagnosis: Partial<ProductImageDiagnosis> | undefined): string {
 	if (!seedDiagnosis) {
 		return 'none'
 	}
@@ -69,9 +67,7 @@ function stringifySeedDiagnosis(
 		Object.entries(seedDiagnosis).filter(([, value]) => value !== undefined),
 	)
 
-	return Object.keys(normalized).length > 0
-		? JSON.stringify(normalized, null, 2)
-		: 'none'
+	return Object.keys(normalized).length > 0 ? JSON.stringify(normalized, null, 2) : 'none'
 }
 
 function stringifyCreativeContext(input: PhotoConditionedStorylinePromptInput): string {
@@ -167,9 +163,7 @@ export function mapStorylineTypeToMessageSpine(
 	}
 }
 
-function mapScenarioWrapperToDefaults(
-	wrapper: PhotoScenarioWrapper,
-): {
+function mapScenarioWrapperToDefaults(wrapper: PhotoScenarioWrapper): {
 	readonly placeFrame: PhotoPlaceFrame
 	readonly actionFrame: PhotoActionFrame
 	readonly momentFrame: PhotoMomentFrame

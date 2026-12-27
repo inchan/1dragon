@@ -98,10 +98,7 @@ export class HandleTossWebhookUseCase {
 	}
 
 	private isValidSignature(rawBody: string, signature: string): boolean {
-		const digest = crypto
-			.createHmac('sha256', this.webhookSecret)
-			.update(rawBody)
-			.digest('base64')
+		const digest = crypto.createHmac('sha256', this.webhookSecret).update(rawBody).digest('base64')
 
 		const expected = Buffer.from(digest)
 		const actual = Buffer.from(signature)

@@ -1,7 +1,7 @@
-import { access, mkdir, readdir, stat, writeFile } from 'node:fs/promises'
-import { constants as fsConstants } from 'node:fs'
-import path from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { constants as fsConstants } from 'node:fs'
+import { access, mkdir, readdir, stat, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg'])
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.mov', '.webm'])
@@ -51,7 +51,8 @@ async function main() {
 
 	const image = await validateImage(args.image, ffprobeAvailable, errors)
 	const video = await validateVideo(args.video, ffprobeAvailable, errors)
-	const passed = errors.length === 0 && allChecksPassed(image.checks) && allChecksPassed(video.checks)
+	const passed =
+		errors.length === 0 && allChecksPassed(image.checks) && allChecksPassed(video.checks)
 	const report = {
 		timestamp,
 		image,
@@ -145,7 +146,9 @@ async function pickLatestArtifact(directoryPath, entries, prefix, suffix) {
 			})),
 	)
 
-	const latest = matches.sort((left, right) => right.mtimeMs - left.mtimeMs || right.name.localeCompare(left.name))[0]
+	const latest = matches.sort(
+		(left, right) => right.mtimeMs - left.mtimeMs || right.name.localeCompare(left.name),
+	)[0]
 
 	return latest ? path.join(directoryPath, latest.name) : null
 }
@@ -217,7 +220,9 @@ async function validateImage(inputPath, ffprobeAvailable, errors) {
 	}
 
 	if (!checks.dimensions) {
-		errors.push(`Image dimensions must be at least ${IMAGE_MIN_WIDTH}x${IMAGE_MIN_HEIGHT}: ${width}x${height}.`)
+		errors.push(
+			`Image dimensions must be at least ${IMAGE_MIN_WIDTH}x${IMAGE_MIN_HEIGHT}: ${width}x${height}.`,
+		)
 	}
 
 	return {
@@ -362,7 +367,14 @@ function createVideoChecks() {
 	}
 }
 
-async function validateFileBasics({ absolutePath, extension, allowedExtensions, checks, errors, label }) {
+async function validateFileBasics({
+	absolutePath,
+	extension,
+	allowedExtensions,
+	checks,
+	errors,
+	label,
+}) {
 	try {
 		await access(absolutePath, fsConstants.F_OK)
 		checks.exists = true

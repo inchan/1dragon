@@ -32,7 +32,9 @@ type ImagenPrediction = {
 function extractImages(data: Record<string, unknown>): Array<{ bytes: string; mimeType: string }> {
 	const outputs: Array<{ bytes: string; mimeType: string }> = []
 
-	const predictions = Array.isArray(data.predictions) ? (data.predictions as ImagenPrediction[]) : []
+	const predictions = Array.isArray(data.predictions)
+		? (data.predictions as ImagenPrediction[])
+		: []
 	for (const prediction of predictions) {
 		if (typeof prediction.bytesBase64Encoded === 'string') {
 			outputs.push({
@@ -42,7 +44,11 @@ function extractImages(data: Record<string, unknown>): Array<{ bytes: string; mi
 			continue
 		}
 
-		if (prediction.image && typeof prediction.image === 'object' && typeof prediction.image.imageBytes === 'string') {
+		if (
+			prediction.image &&
+			typeof prediction.image === 'object' &&
+			typeof prediction.image.imageBytes === 'string'
+		) {
 			outputs.push({
 				bytes: prediction.image.imageBytes,
 				mimeType: prediction.image.mimeType ?? 'image/png',
@@ -109,7 +115,8 @@ async function main(): Promise<void> {
 
 	const apiKey = requireEnv('GEMINI_IMAGEN_API_KEY', 'GEMINI_VEO_API_KEY')
 	const prompt = getStringArg(args, 'prompt', DEFAULT_PROMPT) ?? DEFAULT_PROMPT
-	const aspectRatio = getStringArg(args, 'aspect-ratio', DEFAULT_ASPECT_RATIO) ?? DEFAULT_ASPECT_RATIO
+	const aspectRatio =
+		getStringArg(args, 'aspect-ratio', DEFAULT_ASPECT_RATIO) ?? DEFAULT_ASPECT_RATIO
 	const sampleCount = getNumberArg(args, 'sample-count', 1)
 	const model = getStringArg(args, 'model', DEFAULT_MODEL) ?? DEFAULT_MODEL
 	const run = createRunContext('imagen', getStringArg(args, 'run-name'))

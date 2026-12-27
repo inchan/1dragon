@@ -100,12 +100,7 @@ export class SlideLayoutService {
 			{ length: extraCount },
 			(_, i) => middleRoles[i % middleRoles.length] ?? SlideRole.DISCOVERY,
 		)
-		return [
-			SlideRole.HOOK,
-			...middleRoles,
-			...extraRoles,
-			SlideRole.CTA,
-		]
+		return [SlideRole.HOOK, ...middleRoles, ...extraRoles, SlideRole.CTA]
 	}
 
 	private buildImagePrompt(role: string, productName: string, index: number): string {
@@ -118,6 +113,9 @@ export class SlideLayoutService {
 			[SlideRole.CTA]: `Final call-to-action scene for ${productName}, clean layout with space for text overlay, compelling visual, slide ${index + 1}`,
 		}
 
-		return prompts[role] ?? `Product scene for ${productName}, ${role.toLowerCase()} perspective, slide ${index + 1}`
+		return (
+			prompts[role] ??
+			`Product scene for ${productName}, ${role.toLowerCase()} perspective, slide ${index + 1}`
+		)
 	}
 }

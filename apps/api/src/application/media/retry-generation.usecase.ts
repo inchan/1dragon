@@ -55,9 +55,7 @@ export class RetryGenerationUseCase {
 			nextRetryCount,
 			nextDelaySec,
 			nextRetryAt,
-			reason: needsQualityRetry
-				? '품질 점수 미달로 재시도합니다'
-				: '실패 상태로 재시도합니다',
+			reason: needsQualityRetry ? '품질 점수 미달로 재시도합니다' : '실패 상태로 재시도합니다',
 		}
 	}
 }

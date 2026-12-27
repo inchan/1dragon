@@ -68,13 +68,15 @@ export type ResolveAgenticExecutionPlanInput = {
 	readonly autoShortformWorkflow?: boolean | undefined
 	readonly skipWearableComposite?: boolean | undefined
 	readonly personaId?: string | undefined
-	readonly creativeContext?: {
-		readonly location?: string | undefined
-		readonly profession?: string | undefined
-		readonly identity?: string | undefined
-		readonly traits?: ReadonlyArray<string> | undefined
-		readonly visualStyle?: string | undefined
-	} | undefined
+	readonly creativeContext?:
+		| {
+				readonly location?: string | undefined
+				readonly profession?: string | undefined
+				readonly identity?: string | undefined
+				readonly traits?: ReadonlyArray<string> | undefined
+				readonly visualStyle?: string | undefined
+		  }
+		| undefined
 	readonly keywords?: ReadonlyArray<string> | undefined
 	readonly platforms?: ReadonlyArray<string> | undefined
 	readonly duration?: number | undefined
@@ -96,17 +98,13 @@ function normalizeProductCategory(value: string | undefined): ProductCategoryTyp
 		: ProductCategory.OTHER
 }
 
-function hasCreativeContext(
-	context: ResolveAgenticExecutionPlanInput['creativeContext'],
-): boolean {
+function hasCreativeContext(context: ResolveAgenticExecutionPlanInput['creativeContext']): boolean {
 	if (!context) {
 		return false
 	}
 
 	const traits =
-		context.traits
-			?.map((value) => value.trim())
-			.filter((value) => value.length > 0) ?? []
+		context.traits?.map((value) => value.trim()).filter((value) => value.length > 0) ?? []
 
 	return Boolean(
 		context.location?.trim() ||
@@ -162,10 +160,7 @@ function createExecutionPlan(input: {
 	}
 }
 
-function appendUniqueValues(
-	base: ReadonlyArray<string>,
-	extras: ReadonlyArray<string>,
-): string[] {
+function appendUniqueValues(base: ReadonlyArray<string>, extras: ReadonlyArray<string>): string[] {
 	const seen = new Set<string>()
 	const merged: string[] = []
 
@@ -252,7 +247,8 @@ function buildMission(input: {
 	if (input.wearableComposite) {
 		goals.push({
 			name: 'Humanize the context believably',
-			outcome: 'Use persona or styling context to increase desire without creating uncanny artifacts.',
+			outcome:
+				'Use persona or styling context to increase desire without creating uncanny artifacts.',
 			successSignal:
 				'Any human or wearable presentation feels natural, product-led, and conversion-safe.',
 		})
@@ -266,7 +262,8 @@ function buildMission(input: {
 	} else if (input.workflow === AgenticWorkflow.PROMPT_CHAIN) {
 		goals.push({
 			name: 'Think in stages before generating',
-			outcome: 'Translate richer creative signals into an explicit staged plan before motion starts.',
+			outcome:
+				'Translate richer creative signals into an explicit staged plan before motion starts.',
 			successSignal:
 				'Analysis, prompt design, generation, and evaluation each contribute visible structure to the final result.',
 		})
@@ -329,12 +326,9 @@ export function resolveAgenticExecutionPlan(
 	const mode = input.agenticMode ?? AgenticMode.AUTO
 	const productCategory = normalizeProductCategory(input.productCategory)
 	const keywords =
-		input.keywords
-			?.map((keyword) => keyword.trim())
-			.filter((keyword) => keyword.length > 0) ?? []
+		input.keywords?.map((keyword) => keyword.trim()).filter((keyword) => keyword.length > 0) ?? []
 	const shortformWorkflow =
-		input.autoShortformWorkflow !== false &&
-		productCategory === ProductCategory.FASHION
+		input.autoShortformWorkflow !== false && productCategory === ProductCategory.FASHION
 	const wearableComposite = shouldUseWearableComposite({
 		productCategory,
 		keywords,

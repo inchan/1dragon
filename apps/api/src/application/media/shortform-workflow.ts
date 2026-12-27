@@ -1,8 +1,5 @@
 import { ProductCategory, type ProductCategory as ProductCategoryType } from '@1dragon/shared'
-import {
-	SHORTFORM_EXPERIMENT_TEAM,
-	SHORTFORM_TREND_SNAPSHOT,
-} from './shortform-trend-snapshot.js'
+import { SHORTFORM_EXPERIMENT_TEAM, SHORTFORM_TREND_SNAPSHOT } from './shortform-trend-snapshot.js'
 
 export const SHORTFORM_WORKFLOW_STAGES = [
 	'상품 분석',
@@ -110,7 +107,10 @@ export function applyShortformWorkflow(input: ShortformWorkflowInput): Shortform
 	const profession = cleanText(input.context?.profession) || '하이패션 모델'
 	const identity = cleanText(input.context?.identity) || '한국인 성인 여성'
 	const visualStyle = cleanText(input.context?.visualStyle) || '실사 하이패션 에디토리얼'
-	const traits = appendUnique(input.context?.traits ?? [], ['개성이 뚜렷한 분위기', '아름다운 오리상 매력'])
+	const traits = appendUnique(input.context?.traits ?? [], [
+		'개성이 뚜렷한 분위기',
+		'아름다운 오리상 매력',
+	])
 
 	const moodSet = appendUnique(input.moods, ['ENERGETIC', 'PLAYFUL', 'WARM'])
 	const keywordSet = appendUnique(input.keywords, [

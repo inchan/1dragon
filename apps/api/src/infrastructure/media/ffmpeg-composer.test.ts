@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { FADE_IN_DURATION_SEC, FFmpegComposer, WATERMARK_POSITION_EXPRESSION, buildFilterGraph } from './ffmpeg-composer.js'
+import {
+	FADE_IN_DURATION_SEC,
+	FFmpegComposer,
+	WATERMARK_POSITION_EXPRESSION,
+	buildFilterGraph,
+} from './ffmpeg-composer.js'
 
 describe('FFmpegComposer', () => {
 	it('composes master video output metadata', async () => {

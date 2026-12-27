@@ -1,17 +1,20 @@
-import { Hono } from 'hono'
-import { requireAuth } from '@/infrastructure/auth/hono-handler.js'
-import { redisConnection } from '@/infrastructure/queue/bullmq.config.js'
-import { VideoJobRepositoryImpl, VideoVariantRepositoryImpl } from '@/infrastructure/persistence/repositories/video-job.repository.js'
-import { RedisSocialTokenRepository } from '@/infrastructure/social/redis-social-token.repository.js'
-import { MetaGraphAdapter, TikTokBusinessAdapter } from '@/infrastructure/providers/social/index.js'
-import { config } from '@/shared/config.js'
-import { GeminiModelCompositeAdapter } from '@/infrastructure/providers/image-gen/gemini-model-composite.adapter.js'
 import { GenerateModelImageUseCase } from '@/application/model-persona/generate-model-image.usecase.js'
+import { requireAuth } from '@/infrastructure/auth/hono-handler.js'
 import { ModelPersonaSelectionRepositoryImpl } from '@/infrastructure/persistence/repositories/model-persona-selection.repository.js'
-import { createJobSubRouter } from './job-routes.js'
-import { createStreamSubRouter } from './stream-routes.js'
-import { createSocialSubRouter } from './social-routes.js'
+import {
+	VideoJobRepositoryImpl,
+	VideoVariantRepositoryImpl,
+} from '@/infrastructure/persistence/repositories/video-job.repository.js'
+import { GeminiModelCompositeAdapter } from '@/infrastructure/providers/image-gen/gemini-model-composite.adapter.js'
+import { MetaGraphAdapter, TikTokBusinessAdapter } from '@/infrastructure/providers/social/index.js'
+import { redisConnection } from '@/infrastructure/queue/bullmq.config.js'
+import { RedisSocialTokenRepository } from '@/infrastructure/social/redis-social-token.repository.js'
+import { config } from '@/shared/config.js'
+import { Hono } from 'hono'
 import { createCompositeSubRouter } from './composite-routes.js'
+import { createJobSubRouter } from './job-routes.js'
+import { createSocialSubRouter } from './social-routes.js'
+import { createStreamSubRouter } from './stream-routes.js'
 
 export function createMediaRouter(): Hono {
 	const app = new Hono()
@@ -35,7 +38,10 @@ export function createMediaRouter(): Hono {
 		...(imagenApiKey ? { apiKey: imagenApiKey } : {}),
 	})
 	const selectionRepository = new ModelPersonaSelectionRepositoryImpl()
-	const generateModelImageUseCase = new GenerateModelImageUseCase(compositeAdapter, selectionRepository)
+	const generateModelImageUseCase = new GenerateModelImageUseCase(
+		compositeAdapter,
+		selectionRepository,
+	)
 
 	// ── Middleware ──────────────────────────────────────────────────────────────
 	app.use('*', requireAuth)

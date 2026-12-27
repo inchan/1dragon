@@ -1,4 +1,12 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } from '@1dragon/ui'
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Input,
+	Label,
+} from '@1dragon/ui'
 import type { JSX } from 'react'
 import type { MarketingCopyVariant } from './types'
 
@@ -19,7 +27,9 @@ export function CopySelection(props: CopySelectionProps): JSX.Element {
 		<Card>
 			<CardHeader>
 				<CardTitle>카피 선택</CardTitle>
-				<CardDescription>3개 변형 중 하나를 선택하고 문구를 직접 수정할 수 있습니다.</CardDescription>
+				<CardDescription>
+					3개 변형 중 하나를 선택하고 문구를 직접 수정할 수 있습니다.
+				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<div className="grid gap-2 md:grid-cols-3">

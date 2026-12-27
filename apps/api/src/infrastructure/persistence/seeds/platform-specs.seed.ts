@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
+import { logger } from '../../logging/index.js'
 import { closeConnection, db } from '../db.js'
 import { platformSpecs } from '../schema.js'
-import { logger } from '../../logging/index.js'
 
 type PlatformSpecSeed = {
 	platform: 'TIKTOK' | 'YOUTUBE_SHORTS' | 'INSTAGRAM_REELS'

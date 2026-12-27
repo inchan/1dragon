@@ -1,22 +1,29 @@
 import { randomUUID } from 'node:crypto'
-import { and, count, desc, eq, gte } from 'drizzle-orm'
-import { Hono } from 'hono'
-import { ErrorCode, PlanTier, resolveAgenticExecutionPlan } from '@1dragon/shared'
-import { DailyPublishHealthService, MediaReliabilityPolicyService } from '@/domain/media/services.js'
+import {
+	DailyPublishHealthService,
+	MediaReliabilityPolicyService,
+} from '@/domain/media/services.js'
+import { logger } from '@/infrastructure/logging/index.js'
 import { db } from '@/infrastructure/persistence/db.js'
 import { appendJobStatusEvent } from '@/infrastructure/persistence/job-event.helper.js'
+import type {
+	VideoJobRepositoryImpl,
+	VideoVariantRepositoryImpl,
+} from '@/infrastructure/persistence/repositories/video-job.repository.js'
 import { jobEvents, subscriptions, videoJobs } from '@/infrastructure/persistence/schema.js'
 import {
+	type MediaGenerateJobData,
 	QueueName,
 	addJob,
-	type MediaGenerateJobData,
 } from '@/infrastructure/queue/bullmq.config.js'
-import type { VideoJobRepositoryImpl, VideoVariantRepositoryImpl } from '@/infrastructure/persistence/repositories/video-job.repository.js'
-import { logger } from '@/infrastructure/logging/index.js'
 import { config } from '@/shared/config.js'
 import { safeErrorMessage } from '@/shared/error-utils.js'
+import { ErrorCode, PlanTier, resolveAgenticExecutionPlan } from '@1dragon/shared'
+import { and, count, desc, eq, gte } from 'drizzle-orm'
+import { Hono } from 'hono'
 import {
 	CREATE_JOB_DEFAULT_DURATION,
+	type JobStatusEvent,
 	UNAUTHORIZED_RESPONSE,
 	buildDeterministicJobId,
 	createJobRequestSchema,
@@ -27,7 +34,6 @@ import {
 	toJobStatusEventFromDbPayload,
 	toJobStatusResponse,
 	toRecord,
-	type JobStatusEvent,
 } from './helpers.js'
 
 export function createJobSubRouter(deps: {
@@ -118,13 +124,9 @@ export function createJobSubRouter(deps: {
 			orderBy: [desc(subscriptions.createdAt)],
 		})
 		const planTier =
-			currentSubscription?.plan?.tier === PlanTier.STARTER
-				? PlanTier.STARTER
-				: PlanTier.FREE
+			currentSubscription?.plan?.tier === PlanTier.STARTER ? PlanTier.STARTER : PlanTier.FREE
 
-		let created:
-			| Awaited<ReturnType<(typeof jobRepository)['create']>>
-			| null = null
+		let created: Awaited<ReturnType<(typeof jobRepository)['create']>> | null = null
 		try {
 			created = await jobRepository.create({
 				id: jobId,
@@ -153,24 +155,24 @@ export function createJobSubRouter(deps: {
 		const queuePayload: MediaGenerateJobData = {
 			...(parsed.data.creativeContext != null
 				? {
-					creativeContext: {
-						...(parsed.data.creativeContext.location
-							? { location: parsed.data.creativeContext.location }
-							: {}),
-						...(parsed.data.creativeContext.profession
-							? { profession: parsed.data.creativeContext.profession }
-							: {}),
-						...(parsed.data.creativeContext.identity
-							? { identity: parsed.data.creativeContext.identity }
-							: {}),
-						...(parsed.data.creativeContext.traits
-							? { traits: parsed.data.creativeContext.traits }
-							: {}),
-						...(parsed.data.creativeContext.visualStyle
-							? { visualStyle: parsed.data.creativeContext.visualStyle }
-							: {}),
-					},
-				}
+						creativeContext: {
+							...(parsed.data.creativeContext.location
+								? { location: parsed.data.creativeContext.location }
+								: {}),
+							...(parsed.data.creativeContext.profession
+								? { profession: parsed.data.creativeContext.profession }
+								: {}),
+							...(parsed.data.creativeContext.identity
+								? { identity: parsed.data.creativeContext.identity }
+								: {}),
+							...(parsed.data.creativeContext.traits
+								? { traits: parsed.data.creativeContext.traits }
+								: {}),
+							...(parsed.data.creativeContext.visualStyle
+								? { visualStyle: parsed.data.creativeContext.visualStyle }
+								: {}),
+						},
+					}
 				: {}),
 			projectId: created.id,
 			userId: user.id,
@@ -178,7 +180,9 @@ export function createJobSubRouter(deps: {
 			...(parsed.data.personaId != null ? { personaId: parsed.data.personaId } : {}),
 			...(idempotencyKey != null ? { idempotencyKey } : {}),
 			retryAttempt: 0,
-			...(parsed.data.productCategory != null ? { productCategory: parsed.data.productCategory } : {}),
+			...(parsed.data.productCategory != null
+				? { productCategory: parsed.data.productCategory }
+				: {}),
 			...(parsed.data.moods != null ? { moods: parsed.data.moods } : {}),
 			...(parsed.data.keywords != null ? { keywords: parsed.data.keywords } : {}),
 			...(parsed.data.agenticMode != null ? { agenticMode: parsed.data.agenticMode } : {}),
@@ -262,9 +266,7 @@ export function createJobSubRouter(deps: {
 		}
 
 		const now = new Date()
-		const windowStart = new Date(
-			now.getTime() - reliabilityPolicy.lookbackHours * 60 * 60 * 1000,
-		)
+		const windowStart = new Date(now.getTime() - reliabilityPolicy.lookbackHours * 60 * 60 * 1000)
 
 		const [row] = await db
 			.select({ succeededCount: count() })
@@ -327,8 +329,7 @@ export function createJobSubRouter(deps: {
 			.orderBy(desc(jobEvents.createdAt))
 			.limit(20)
 		const orderedRows = [...rows].sort(
-			(left, right) =>
-				new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime(),
+			(left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime(),
 		)
 
 		const events = orderedRows.map<JobStatusEvent>((row) => {
@@ -342,7 +343,8 @@ export function createJobSubRouter(deps: {
 			})
 			return {
 				...event,
-				createdAt: typeof row.createdAt === 'string' ? row.createdAt : new Date(row.createdAt).toISOString(),
+				createdAt:
+					typeof row.createdAt === 'string' ? row.createdAt : new Date(row.createdAt).toISOString(),
 				payload: {
 					...event.payload,
 					canRetry: jobCanRetry(event.payload.newStatus, event.payload.retryCount ?? 0),

@@ -1,9 +1,5 @@
 import { createHash } from 'node:crypto'
-import type {
-	I2VGenerateInput,
-	I2VGenerateOutput,
-	I2VPort,
-} from '@/domain/media/ports.js'
+import type { I2VGenerateInput, I2VGenerateOutput, I2VPort } from '@/domain/media/ports.js'
 
 export type I2VProviderName = 'RUNWAY' | 'HAILUO' | 'GEMINI_VEO' | 'MINIMAX'
 
@@ -53,7 +49,10 @@ export abstract class BaseI2VAdapter implements I2VPort {
 
 	protected abstract buildPayload(input: I2VGenerateInput): Record<string, unknown>
 
-	protected abstract normalizeResponse(response: Record<string, unknown>, input: I2VGenerateInput): I2VGenerateOutput
+	protected abstract normalizeResponse(
+		response: Record<string, unknown>,
+		input: I2VGenerateInput,
+	): I2VGenerateOutput
 
 	protected get baseUrl(): string {
 		return this.options.baseUrl ?? this.defaultBaseUrl
@@ -117,9 +116,7 @@ export abstract class BaseI2VAdapter implements I2VPort {
 				throw new I2VProviderError({
 					provider: this.provider,
 					message:
-						typeof data.message === 'string'
-							? data.message
-							: `${this.provider} request failed`,
+						typeof data.message === 'string' ? data.message : `${this.provider} request failed`,
 					statusCode: response.status,
 					...(providerCode ? { providerCode } : {}),
 					retryable: response.status >= 500 || response.status === 429,

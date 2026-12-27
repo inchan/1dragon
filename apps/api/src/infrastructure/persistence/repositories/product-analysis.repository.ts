@@ -1,11 +1,11 @@
-import { and, count, desc, eq } from 'drizzle-orm'
-import { Mood, StylePreset } from '@1dragon/shared'
 import type {
 	ProductAnalysisCreateInput,
+	ProductAnalysisListQuery,
 	ProductAnalysisRecord,
 	ProductAnalysisRepository,
-	ProductAnalysisListQuery,
 } from '@/domain/product/ports.js'
+import { Mood, StylePreset } from '@1dragon/shared'
+import { and, count, desc, eq } from 'drizzle-orm'
 import { db } from '../db.js'
 import { productAnalyses } from '../schema.js'
 
@@ -45,7 +45,9 @@ function parseMood(value: string | null | undefined): Mood | null {
 }
 
 function parseStyleArray(value: unknown): readonly StylePreset[] {
-	return parseJsonStringArray(value).filter((style): style is StylePreset => VALID_STYLES.has(style))
+	return parseJsonStringArray(value).filter((style): style is StylePreset =>
+		VALID_STYLES.has(style),
+	)
 }
 
 function parseBoolean(value: boolean | null | undefined): boolean | null {
@@ -95,8 +97,12 @@ function mapRecord(row: ProductAnalysisRow): ProductAnalysisRecord {
 		createdAt: row.createdAt ?? new Date(0),
 		updatedAt: row.updatedAt ?? new Date(0),
 		resolution: parseResolution((row as { resolution?: unknown }).resolution),
-		hasTransparentBg: parseBoolean((row as { hasTransparentBg?: unknown }).hasTransparentBg as boolean | null | undefined),
-		enhancedImageUrl: parseNullableString((row as { enhancedImageUrl?: string | null }).enhancedImageUrl),
+		hasTransparentBg: parseBoolean(
+			(row as { hasTransparentBg?: unknown }).hasTransparentBg as boolean | null | undefined,
+		),
+		enhancedImageUrl: parseNullableString(
+			(row as { enhancedImageUrl?: string | null }).enhancedImageUrl,
+		),
 		backgroundRemovedImageUrl: parseNullableString(
 			(row as { backgroundRemovedImageUrl?: string | null }).backgroundRemovedImageUrl,
 		),
@@ -194,7 +200,9 @@ export class ProductAnalysisRepositoryImpl implements ProductAnalysisRepository 
 	}
 
 	public async deleteById(id: string, userId: string): Promise<boolean> {
-		const deleted = await db.delete(productAnalyses).where(and(eq(productAnalyses.id, id), eq(productAnalyses.userId, userId)))
+		const deleted = await db
+			.delete(productAnalyses)
+			.where(and(eq(productAnalyses.id, id), eq(productAnalyses.userId, userId)))
 		return deleted.rowCount === 1
 	}
 }

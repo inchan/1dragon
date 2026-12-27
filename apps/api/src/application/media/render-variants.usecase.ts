@@ -1,7 +1,7 @@
-import type { PlanTier as PlanTierType } from '@1dragon/shared'
 import { VideoAsset, VideoVariant } from '@/domain/media/entities.js'
 import type { ComposerPort } from '@/domain/media/ports.js'
 import { VariantPolicyService } from '@/domain/media/services.js'
+import type { PlanTier as PlanTierType } from '@1dragon/shared'
 
 export type RenderVariantsInput = {
 	readonly jobId: string
@@ -24,7 +24,10 @@ export class RenderVariantsUseCase {
 
 	public async execute(input: RenderVariantsInput): Promise<RenderVariantsOutput> {
 		const decision = this.variantPolicy.resolveVariants(input.planTier)
-		const hasWatermark = this.variantPolicy.shouldRenderWatermark(input.planTier, input.includeWatermark)
+		const hasWatermark = this.variantPolicy.shouldRenderWatermark(
+			input.planTier,
+			input.includeWatermark,
+		)
 
 		const variants = await Promise.all(
 			decision.platforms.map(async (platform, index) => {

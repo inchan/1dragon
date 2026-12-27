@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
 import { BudgetExceededError, QuotaExceededError } from '@/domain/payment/policies.js'
+import { describe, expect, it } from 'vitest'
 import { CheckQuotaUseCase } from './check-quota.usecase.js'
 
 describe('CheckQuotaUseCase', () => {

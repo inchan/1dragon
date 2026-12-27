@@ -123,9 +123,7 @@ function pickStylingComplexity(signalText: string): ProductImageDiagnosis['styli
 	return 'MEDIUM'
 }
 
-function pickVersatilitySignal(
-	signalText: string,
-): ProductImageDiagnosis['versatilitySignal'] {
+function pickVersatilitySignal(signalText: string): ProductImageDiagnosis['versatilitySignal'] {
 	return VERSATILITY_PATTERN.test(signalText) || ROUTINE_PATTERN.test(signalText)
 		? 'MULTI_OCCASION'
 		: 'SINGLE_OCCASION'
@@ -264,9 +262,7 @@ function buildRecommendedScenarioWrappers(
 	return unique(recommended)
 }
 
-export function deriveProductImageDiagnosis(
-	input: ProductImageSignalInput,
-): ProductImageDiagnosis {
+export function deriveProductImageDiagnosis(input: ProductImageSignalInput): ProductImageDiagnosis {
 	const signalText = collectSignalText(input)
 	const visibleGarmentType =
 		input.seedDiagnosis?.visibleGarmentType ?? pickVisibleGarmentType(signalText)
@@ -293,8 +289,10 @@ export function deriveProductImageDiagnosis(
 		input.seedDiagnosis?.recommendedMessageSpines ??
 		unique(recommendedStorylineTypes.map(mapStorylineTypeToMessageSpine))
 	const visualRisks =
-		input.seedDiagnosis?.visualRisks ?? buildVisualRisks(signalText, patternDensity, versatilitySignal)
-	const reasoning = input.seedDiagnosis?.reasoning ?? buildReasoning(signalText, heroDetail, versatilitySignal)
+		input.seedDiagnosis?.visualRisks ??
+		buildVisualRisks(signalText, patternDensity, versatilitySignal)
+	const reasoning =
+		input.seedDiagnosis?.reasoning ?? buildReasoning(signalText, heroDetail, versatilitySignal)
 
 	return {
 		visibleGarmentType,
@@ -363,7 +361,9 @@ function scoreStorylineType(
 				rationale.push('활용도보다 단일 주장 증명이 더 자연스럽다.')
 			} else {
 				score -= 2
-				rationale.push('여러 상황 활용도가 강하면 단일 질문형 구조만으로는 상품 범위를 덜 설명한다.')
+				rationale.push(
+					'여러 상황 활용도가 강하면 단일 질문형 구조만으로는 상품 범위를 덜 설명한다.',
+				)
 			}
 			break
 		case 'PROBLEM_SOLUTION_TRYON':
@@ -435,18 +435,14 @@ function buildQuestionProofCandidate(input: ConceptBuilderInput): ConceptCandida
 		angle: '질문으로 멈추게 한 뒤 한 가지 온바디 증거로 답하는 이야기',
 		hook: input.brief.hookLine ?? `${input.diagnosis.primaryVisualClaim}를 질문형 훅으로 연다.`,
 		proofBeat:
-			input.brief.proofLine ??
-			`${input.diagnosis.proofFocus}를 한 장면의 핵심 증거로 압축한다.`,
+			input.brief.proofLine ?? `${input.diagnosis.proofFocus}를 한 장면의 핵심 증거로 압축한다.`,
 		emotionalPayoff: input.brief.payoffLine ?? input.brief.emotionalPayoff,
 		cta: input.brief.ctaLine ?? input.brief.cta,
 		rationale: [
 			'가장 범용적인 short-form claim container다.',
 			'질문 -> 증거 -> 결론 구조로 한 가지 주장만 잠그기 쉽다.',
 		],
-		supportingSignals: [
-			input.diagnosis.primaryVisualClaim,
-			input.diagnosis.proofFocus,
-		],
+		supportingSignals: [input.diagnosis.primaryVisualClaim, input.diagnosis.proofFocus],
 		rejectionIf: ['질문만 있고 실질적인 온바디 proof zone이 보이지 않으면 기각한다.'],
 		preferredEnergyClass: 'KINETIC',
 		distinctivenessCue: '질문형 오프너 뒤에 한 번의 명확한 on-body proof move로 답해야 한다.',
@@ -470,10 +466,7 @@ function buildDetailRevealCandidate(input: ConceptBuilderInput): ConceptCandidat
 			'디테일과 실루엣이 동시에 보이는 상품에 가장 직접적이다.',
 			'패턴/랩/허리선처럼 hierarchy가 필요한 제품에 강하다.',
 		],
-		supportingSignals: [
-			input.diagnosis.heroDetail,
-			input.diagnosis.silhouetteRead,
-		],
+		supportingSignals: [input.diagnosis.heroDetail, input.diagnosis.silhouetteRead],
 		rejectionIf: ['디테일이 읽히지 않거나 전신 실루엣 reveal이 없으면 기각한다.'],
 		preferredEnergyClass: 'RESTRAINED',
 		distinctivenessCue: '디테일 crop이 먼저 오고, 그 디테일이 full silhouette로 이어져야 한다.',
@@ -487,7 +480,8 @@ function buildProblemSolutionCandidate(input: ConceptBuilderInput): ConceptCandi
 		family: 'PROBLEM_SOLUTION',
 		storylineType: 'PROBLEM_SOLUTION_TRYON',
 		angle: '부담이나 고민 포인트를 먼저 던지고 착용 증거로 바로 해결하는 이야기',
-		hook: input.brief.hookLine ?? `${input.diagnosis.primaryVisualClaim}를 해결형 문제 제기로 연다.`,
+		hook:
+			input.brief.hookLine ?? `${input.diagnosis.primaryVisualClaim}를 해결형 문제 제기로 연다.`,
 		proofBeat:
 			input.brief.proofLine ??
 			`${input.diagnosis.proofFocus}가 실제로 문제를 해소하는지 try-on으로 보여준다.`,
@@ -497,13 +491,11 @@ function buildProblemSolutionCandidate(input: ConceptBuilderInput): ConceptCandi
 			'명확한 pain point가 있는 상품에 짧은 설득력이 높다.',
 			'문제 -> 해결 구조는 CTA로 닫기 쉽다.',
 		],
-		supportingSignals: [
-			input.diagnosis.primaryVisualClaim,
-			...input.diagnosis.visualRisks,
-		],
+		supportingSignals: [input.diagnosis.primaryVisualClaim, ...input.diagnosis.visualRisks],
 		rejectionIf: ['문제 제기만 있고 해결 장면이 없으면 기각한다.'],
 		preferredEnergyClass: 'KINETIC',
-		distinctivenessCue: '문제 제기에서 해결 증거로 바로 넘어가야 하며 중간에 generic pose가 끼면 안 된다.',
+		distinctivenessCue:
+			'문제 제기에서 해결 증거로 바로 넘어가야 하며 중간에 generic pose가 끼면 안 된다.',
 		score: 0.82,
 	}
 }
@@ -544,10 +536,7 @@ function buildRoutineCandidate(input: ConceptBuilderInput): ConceptCandidate {
 			`${input.diagnosis.proofFocus}가 루틴 안에서도 자연스럽게 읽히는지 보여준다.`,
 		emotionalPayoff: input.brief.payoffLine ?? '일상에 바로 넣고 싶다는 욕구를 남긴다.',
 		cta: input.brief.ctaLine ?? input.brief.cta,
-		rationale: [
-			'GRWM/루틴 문법과 자연스럽게 연결된다.',
-			'네이티브 숏폼 톤을 얻기 쉽다.',
-		],
+		rationale: ['GRWM/루틴 문법과 자연스럽게 연결된다.', '네이티브 숏폼 톤을 얻기 쉽다.'],
 		supportingSignals: [input.diagnosis.primaryVisualClaim],
 		rejectionIf: ['루틴 설명만 있고 완성 룩 payoff가 없으면 기각한다.'],
 		preferredEnergyClass: 'KINETIC',

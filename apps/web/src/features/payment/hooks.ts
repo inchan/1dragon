@@ -1,5 +1,11 @@
+import {
+	type LimitedOfferDto,
+	type PlanDto,
+	type QuotaDto,
+	type SubscriptionDto,
+	api,
+} from '@/lib/api'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, type QuotaDto, type SubscriptionDto, type PlanDto, type LimitedOfferDto } from '@/lib/api'
 
 const QUERY_KEYS = {
 	plans: ['payments', 'plans'] as const,
@@ -61,7 +67,9 @@ export function useSubscribe(): ReturnType<
 	})
 }
 
-export function useCancelSubscription(): ReturnType<typeof useMutation<SubscriptionDto, Error, string | undefined>> {
+export function useCancelSubscription(): ReturnType<
+	typeof useMutation<SubscriptionDto, Error, string | undefined>
+> {
 	const queryClient = useQueryClient()
 
 	return useMutation({
@@ -74,7 +82,11 @@ export function useCancelSubscription(): ReturnType<typeof useMutation<Subscript
 }
 
 export function useCheckout(): ReturnType<
-	typeof useMutation<unknown, Error, { paymentKey: string; orderId: string; amount: number; method?: string }>
+	typeof useMutation<
+		unknown,
+		Error,
+		{ paymentKey: string; orderId: string; amount: number; method?: string }
+	>
 > {
 	return useMutation({
 		mutationFn: (payload) => api.checkout(payload),

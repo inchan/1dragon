@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
-import { z } from 'zod'
-import { createVideoJobRequestSchema, productCategorySchema } from '@1dragon/shared'
 import { logger } from '@/infrastructure/logging/index.js'
 import { sseBroker } from '@/infrastructure/notification/sse-broker.js'
+import { createVideoJobRequestSchema, productCategorySchema } from '@1dragon/shared'
+import { z } from 'zod'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
@@ -122,9 +122,7 @@ export function toIso(date: Date | null | undefined): string | null {
 }
 
 export function buildDeterministicJobId(userId: string, key: string, imageUrl: string): string {
-	const hash = createHash('sha256')
-		.update(`${userId}:${imageUrl}:${key}`)
-		.digest('hex')
+	const hash = createHash('sha256').update(`${userId}:${imageUrl}:${key}`).digest('hex')
 	return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-${hash.slice(12, 16)}-${hash.slice(16, 20)}-${hash.slice(
 		20,
 		32,
@@ -163,13 +161,16 @@ export function toJobStatusEvent(
 				? payloadCandidate.progress
 				: undefined
 
-	const progress = typeof progressValue === 'number' ? Math.max(0, Math.min(100, progressValue)) : fallback.progress
+	const progress =
+		typeof progressValue === 'number'
+			? Math.max(0, Math.min(100, progressValue))
+			: fallback.progress
 	const retryCount =
-		typeof payloadCandidate.retryCount === 'number' ? Math.max(0, Math.round(payloadCandidate.retryCount)) : fallback.retryCount
+		typeof payloadCandidate.retryCount === 'number'
+			? Math.max(0, Math.round(payloadCandidate.retryCount))
+			: fallback.retryCount
 	const timestamp =
-		typeof payloadCandidate.timestamp === 'string'
-			? payloadCandidate.timestamp
-			: fallback.timestamp
+		typeof payloadCandidate.timestamp === 'string' ? payloadCandidate.timestamp : fallback.timestamp
 	const errorMessage =
 		payloadCandidate.errorMessage === null
 			? null
@@ -231,7 +232,11 @@ export function normalizeStreamPayload(rawData: string): JobStatusEvent | null {
 		return null
 	}
 
-	if (typeof payload.jobId !== 'string' || typeof payload.newStatus !== 'string' || typeof payload.timestamp !== 'string') {
+	if (
+		typeof payload.jobId !== 'string' ||
+		typeof payload.newStatus !== 'string' ||
+		typeof payload.timestamp !== 'string'
+	) {
 		return null
 	}
 
@@ -250,7 +255,13 @@ export function normalizeStreamPayload(rawData: string): JobStatusEvent | null {
 
 export function toJobStatusEventFromDbPayload(
 	rawPayload: Record<string, unknown> | null,
-	job: { id: string; status: string; progress: number; retryCount: number | null; errorMessage: string | null },
+	job: {
+		id: string
+		status: string
+		progress: number
+		retryCount: number | null
+		errorMessage: string | null
+	},
 ): JobStatusEvent {
 	const payload = rawPayload ?? {}
 	const event = toJobStatusEvent(payload, {
@@ -285,19 +296,17 @@ export function extractJobIdFromStreamMessage(rawData: string): string | null {
 	return parsed?.payload.jobId ?? null
 }
 
-export function toJobStatusResponse(
-	row: {
-		id: string
-		status: string
-		progress: number
-		retryCount: number | null
-		errorMessage: string | null
-		createdAt: Date
-		updatedAt: Date
-		startedAt: Date | null
-		completedAt: Date | null
-	},
-): JobDetailResponse {
+export function toJobStatusResponse(row: {
+	id: string
+	status: string
+	progress: number
+	retryCount: number | null
+	errorMessage: string | null
+	createdAt: Date
+	updatedAt: Date
+	startedAt: Date | null
+	completedAt: Date | null
+}): JobDetailResponse {
 	const retryCount = row.retryCount ?? 0
 	return {
 		id: row.id,
@@ -314,15 +323,13 @@ export function toJobStatusResponse(
 	}
 }
 
-export function toJobStreamResponse(
-	row: {
-		id: string
-		status: string
-		progress: number
-		retryCount: number | null
-		errorMessage: string | null
-	},
-): JobStatusEvent {
+export function toJobStreamResponse(row: {
+	id: string
+	status: string
+	progress: number
+	retryCount: number | null
+	errorMessage: string | null
+}): JobStatusEvent {
 	return {
 		eventType: 'JOB_STATUS_CHANGED',
 		payload: {
@@ -340,7 +347,11 @@ export function toJobStreamResponse(
 
 // ── SSE stream factory ─────────────────────────────────────────────────────────
 
-export function createJobEventStream(userId: string, jobId: string | null, lastEventId: string | null): ReadableStream<Uint8Array> {
+export function createJobEventStream(
+	userId: string,
+	jobId: string | null,
+	lastEventId: string | null,
+): ReadableStream<Uint8Array> {
 	const encoder = new TextEncoder()
 	let heartbeat: NodeJS.Timeout | null = null
 	let clientId: string | null = null
@@ -414,7 +425,10 @@ export async function shareWithRetry<T extends { remoteId: string; shareUrl: str
 				output,
 			}
 		} catch (error) {
-			logger.warn({ platform: context.platform, attempts, userId: context.userId, error }, 'Media share upload attempt failed')
+			logger.warn(
+				{ platform: context.platform, attempts, userId: context.userId, error },
+				'Media share upload attempt failed',
+			)
 			if (attempts === 2) {
 				return { success: false, attempts }
 			}
@@ -447,7 +461,8 @@ export function buildDefaultImagenPromptTemplate(persona: {
 	bodyType: string
 	style: string
 }): string {
-	const genderDesc = persona.gender === 'FEMALE' ? 'woman' : persona.gender === 'MALE' ? 'man' : 'person'
+	const genderDesc =
+		persona.gender === 'FEMALE' ? 'woman' : persona.gender === 'MALE' ? 'man' : 'person'
 	const ageDesc =
 		persona.ageRange === 'YOUNG_ADULT'
 			? 'in their 20s'

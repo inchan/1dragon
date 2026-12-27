@@ -1,7 +1,7 @@
-import { Hono } from 'hono'
-import { ErrorCode } from '@1dragon/shared'
-import { logger } from '@/infrastructure/logging/index.js'
 import type { GenerateModelImageUseCase } from '@/application/model-persona/generate-model-image.usecase.js'
+import { logger } from '@/infrastructure/logging/index.js'
+import { ErrorCode } from '@1dragon/shared'
+import { Hono } from 'hono'
 import {
 	UNAUTHORIZED_RESPONSE,
 	buildDefaultImagenPromptTemplate,
@@ -53,8 +53,8 @@ export function createCompositeSubRouter(deps: {
 					bodyType: parsed.data.persona.bodyType,
 					style: parsed.data.persona.style,
 					imagenPromptTemplate:
-					parsed.data.persona.imagenPromptTemplate?.trim() ||
-					buildDefaultImagenPromptTemplate(parsed.data.persona),
+						parsed.data.persona.imagenPromptTemplate?.trim() ||
+						buildDefaultImagenPromptTemplate(parsed.data.persona),
 					previewImageUrl: null,
 					isActive: true,
 					createdAt: new Date(),

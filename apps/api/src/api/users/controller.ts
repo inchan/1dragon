@@ -1,10 +1,8 @@
-import { eq, lt, and, isNotNull } from 'drizzle-orm'
-import { db } from '../../infrastructure/persistence/db.js'
-import {
-	users,
-} from '../../infrastructure/persistence/schema.js'
-import { AppError, ErrorCode, ok, err, type Result } from '@1dragon/shared'
+import { AppError, ErrorCode, type Result, err, ok } from '@1dragon/shared'
+import { and, eq, isNotNull, lt } from 'drizzle-orm'
 import { logger } from '../../infrastructure/logging/index.js'
+import { db } from '../../infrastructure/persistence/db.js'
+import { users } from '../../infrastructure/persistence/schema.js'
 
 /**
  * 계정 삭제 예약 결과 타입

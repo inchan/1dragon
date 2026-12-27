@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { logger, createChildLogger, type LogContext } from './logger.js'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { type LogContext, createChildLogger, logger } from './logger.js'
 
 describe('logger', () => {
 	afterEach(() => {

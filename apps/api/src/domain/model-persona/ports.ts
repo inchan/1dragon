@@ -1,8 +1,4 @@
-import type {
-	AgeRange,
-	Gender,
-	ProductCategory,
-} from '@1dragon/shared'
+import type { AgeRange, Gender, ProductCategory } from '@1dragon/shared'
 import type { BodyType, PersonaStyle } from './entities.js'
 
 export type { BodyType, PersonaStyle } from './entities.js'
@@ -91,7 +87,11 @@ export interface ModelPersonaPresetRepository {
 export interface ModelPersonaSelectionRepository {
 	create(input: PersonaSelectionCreateInput): Promise<PersonaSelectionRecord>
 	findByJobId(jobId: string): Promise<PersonaSelectionRecord | null>
-	findByUserId(userId: string, limit: number, offset: number): Promise<{
+	findByUserId(
+		userId: string,
+		limit: number,
+		offset: number,
+	): Promise<{
 		items: PersonaSelectionRecord[]
 		total: number
 	}>

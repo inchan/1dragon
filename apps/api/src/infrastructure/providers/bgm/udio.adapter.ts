@@ -28,9 +28,7 @@ export class UdioBgmAdapter {
 
 		if (!response.ok) {
 			const errorText = await response.text()
-			throw new Error(
-				`Udio API error: ${response.status} ${response.statusText} - ${errorText}`,
-			)
+			throw new Error(`Udio API error: ${response.status} ${response.statusText} - ${errorText}`)
 		}
 
 		const result = (await response.json()) as {

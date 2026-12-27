@@ -50,7 +50,12 @@ export function DownloadActions(props: DownloadActionsProps): JSX.Element {
 					<Button type="button" onClick={downloadSelected}>
 						MP4 다운로드
 					</Button>
-					<Button type="button" variant="outline" disabled={!props.canDownloadAll} onClick={downloadAll}>
+					<Button
+						type="button"
+						variant="outline"
+						disabled={!props.canDownloadAll}
+						onClick={downloadAll}
+					>
 						전체 다운로드
 					</Button>
 				</div>

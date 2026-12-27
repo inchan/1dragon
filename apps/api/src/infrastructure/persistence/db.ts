@@ -1,8 +1,8 @@
 import 'reflect-metadata'
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { type NodePgDatabase, drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
-import * as schema from './schema'
 import { logger } from '../logging/index.js'
+import * as schema from './schema'
 
 /**
  * PostgreSQL 연결 설정

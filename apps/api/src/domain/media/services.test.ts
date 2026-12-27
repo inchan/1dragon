@@ -1,6 +1,10 @@
 import { PlanTier } from '@1dragon/shared'
 import { describe, expect, it } from 'vitest'
-import { DailyPublishHealthService, MediaReliabilityPolicyService, VariantPolicyService } from './services.js'
+import {
+	DailyPublishHealthService,
+	MediaReliabilityPolicyService,
+	VariantPolicyService,
+} from './services.js'
 
 describe('media/services', () => {
 	it('returns one platform for free plan', () => {

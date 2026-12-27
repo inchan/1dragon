@@ -1,15 +1,15 @@
 import type {
 	AgenticModeType,
 	AnalyzeProductRequest,
-	ProductAnalysisResponse,
-	StoryConceptFamily as StoryConceptFamilyType,
-	OnboardingRequest,
-	OnboardingResponse,
-	UpdateProfileRequest,
-	UserProfile,
 	CreateVideoJobRequest,
 	CreateVideoJobResponse,
 	MediaJobStatusResponse,
+	OnboardingRequest,
+	OnboardingResponse,
+	ProductAnalysisResponse,
+	StoryConceptFamily as StoryConceptFamilyType,
+	UpdateProfileRequest,
+	UserProfile,
 } from '@1dragon/shared'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
@@ -46,8 +46,7 @@ function extractErrorMessage(body: unknown): string | undefined {
 }
 
 async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> {
-	const hasFormDataBody =
-		typeof FormData !== 'undefined' && options?.body instanceof FormData
+	const hasFormDataBody = typeof FormData !== 'undefined' && options?.body instanceof FormData
 
 	const response = await fetch(`${API_BASE_URL}${endpoint}`, {
 		...options,
@@ -203,8 +202,7 @@ export type SocialShareResponse =
 
 export const api = {
 	// User Profile
-	getProfile: (): Promise<UserProfile> =>
-		fetchApi<UserProfile>('/api/v1/users/me'),
+	getProfile: (): Promise<UserProfile> => fetchApi<UserProfile>('/api/v1/users/me'),
 
 	updateProfile: (data: UpdateProfileRequest): Promise<UserProfile> =>
 		fetchApi<UserProfile>('/api/v1/users/me', {
@@ -240,7 +238,12 @@ export const api = {
 			body: JSON.stringify(data),
 		}),
 
-	checkout: (data: { paymentKey: string; orderId: string; amount: number; method?: string }): Promise<unknown> =>
+	checkout: (data: {
+		paymentKey: string
+		orderId: string
+		amount: number
+		method?: string
+	}): Promise<unknown> =>
 		fetchApi('/api/v1/payments/checkout', {
 			method: 'POST',
 			body: JSON.stringify(data),
@@ -275,7 +278,9 @@ export const api = {
 	},
 
 	getProductAnalyses: (limit = 20, offset = 0): Promise<ProductAnalysisListResponse> =>
-		fetchApi<ProductAnalysisListResponse>(`/api/v1/products/analyses?limit=${limit}&offset=${offset}`),
+		fetchApi<ProductAnalysisListResponse>(
+			`/api/v1/products/analyses?limit=${limit}&offset=${offset}`,
+		),
 
 	getSocialConnectUrl: (platform: 'tiktok' | 'instagram'): Promise<SocialConnectUrlResponse> =>
 		fetchApi<SocialConnectUrlResponse>(`/api/v1/media/shares/${platform}/connect-url`),
@@ -304,23 +309,28 @@ export const api = {
 
 		const body = (await parseResponseJson(response)) as SocialShareResponse | null
 
-			if (!response.ok) {
-				throw new Error(
-					(extractErrorMessage(body) ?? 'SNS 공유 요청에 실패했습니다.'),
-				)
-			}
+		if (!response.ok) {
+			throw new Error(extractErrorMessage(body) ?? 'SNS 공유 요청에 실패했습니다.')
+		}
 
-			if (!body || typeof body !== 'object' || typeof body.success !== 'boolean') {
-				throw new Error('SNS 공유 응답 형식이 올바르지 않습니다.')
-			}
+		if (!body || typeof body !== 'object' || typeof body.success !== 'boolean') {
+			throw new Error('SNS 공유 응답 형식이 올바르지 않습니다.')
+		}
 
-			return body
-		},
+		return body
+	},
 
 	createVideoJob: (
 		payload: Pick<
 			CreateVideoJobRequest,
-			'imageUrl' | 'stylePreset' | 'platforms' | 'duration' | 'stage' | 'token' | 'narration' | 'subtitleStyle'
+			| 'imageUrl'
+			| 'stylePreset'
+			| 'platforms'
+			| 'duration'
+			| 'stage'
+			| 'token'
+			| 'narration'
+			| 'subtitleStyle'
 		> & {
 			idempotencyKey?: string
 			personaId?: string

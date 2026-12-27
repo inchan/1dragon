@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'hono'
-import { logger, createChildLogger } from './logger.js'
-import { getLogContext, updateLogContext, clearLogContext } from './context-logger.js'
+import { clearLogContext, getLogContext, updateLogContext } from './context-logger.js'
+import { createChildLogger, logger } from './logger.js'
 
 interface RequestLoggerOptions {
 	excludePaths?: string[]

@@ -1,9 +1,9 @@
 import type { Platform } from '@1dragon/shared'
 import {
-	JobStatusVO,
-	QualityScoreVO,
-	StylePresetVO,
 	type JobStatus,
+	JobStatusVO,
+	type QualityScoreVO,
+	type StylePresetVO,
 } from './value-objects.js'
 
 type ClipAssetInput = {

@@ -1,4 +1,3 @@
-import type { BuildPromptOutput } from '@/domain/media/ports.js'
 import type {
 	ReviewArtifact,
 	ReviewDecisionOutcome,
@@ -7,6 +6,7 @@ import type {
 	ShotCard,
 	StoryBrief,
 } from '@/domain/media/planning.js'
+import type { BuildPromptOutput } from '@/domain/media/ports.js'
 
 function createReviewArtifact(input: {
 	stage: ReviewArtifact['stage']
@@ -28,10 +28,7 @@ function createReviewArtifact(input: {
 	}
 }
 
-function decide(
-	outcome: ReviewDecisionOutcome,
-	rationale: string,
-): ReviewArtifact['decision'] {
+function decide(outcome: ReviewDecisionOutcome, rationale: string): ReviewArtifact['decision'] {
 	return { outcome, rationale }
 }
 
@@ -95,7 +92,9 @@ export function reviewStoryBrief(brief: StoryBrief): ReviewArtifact {
 		risk,
 		decision: decide(
 			approved ? 'APPROVED' : 'REVISE',
-			approved ? '브리프가 훅/증명/payoff/CTA 구조를 갖췄다.' : '브리프가 아직 이야기 구조를 충분히 증명하지 못했다.',
+			approved
+				? '브리프가 훅/증명/payoff/CTA 구조를 갖췄다.'
+				: '브리프가 아직 이야기 구조를 충분히 증명하지 못했다.',
 		),
 		nextStep: approved ? 'SHOT_PLAN' : '브리프를 수정해 hook/proof/payoff 분리를 강화한다.',
 	})
@@ -117,8 +116,10 @@ export function reviewShotPlan(shotCards: ReadonlyArray<ShotCard>): ReviewArtifa
 	const inference: ReviewPoint[] = []
 	const risk: ReviewRisk[] = []
 
-	const sceneIntentCount = new Set(shotCards.map((card) => card.sceneIntent.trim().toLowerCase())).size
-	const proofTargetCount = new Set(shotCards.map((card) => card.proofTarget.trim().toLowerCase())).size
+	const sceneIntentCount = new Set(shotCards.map((card) => card.sceneIntent.trim().toLowerCase()))
+		.size
+	const proofTargetCount = new Set(shotCards.map((card) => card.proofTarget.trim().toLowerCase()))
+		.size
 	const hasHook = shotCards.some((card) => card.phase === 'HOOK')
 	const hasPayoff = shotCards.some((card) => card.phase === 'PAYOFF')
 
@@ -156,7 +157,9 @@ export function reviewShotPlan(shotCards: ReadonlyArray<ShotCard>): ReviewArtifa
 		risk,
 		decision: decide(
 			approved ? 'APPROVED' : 'REVISE',
-			approved ? '장면 카드가 역할별로 분리되어 있다.' : '장면 카드가 서로 다른 이야기 역할을 충분히 갖지 못했다.',
+			approved
+				? '장면 카드가 역할별로 분리되어 있다.'
+				: '장면 카드가 서로 다른 이야기 역할을 충분히 갖지 못했다.',
 		),
 		nextStep: approved ? 'PROMPT_COMPILATION' : 'scene intent와 proof target을 다시 분리한다.',
 	})
@@ -198,7 +201,9 @@ export function reviewPromptCompilation(
 		)
 
 		if (!providerContainsStory) {
-			selfCritique.push(`shot card ${shotCard.id} 의 scene/proof/payoff가 provider segment에 완전히 반영되지 않았다.`)
+			selfCritique.push(
+				`shot card ${shotCard.id} 의 scene/proof/payoff가 provider segment에 완전히 반영되지 않았다.`,
+			)
 			inference.push({
 				statement: `shot card ${shotCard.id} 가 프롬프트 컴파일 과정에서 축약되거나 모순되었을 가능성이 있다.`,
 				evidence: providerSegments,
@@ -206,9 +211,7 @@ export function reviewPromptCompilation(
 		}
 	}
 
-	const approved =
-		mappings.length === shotCards.length &&
-		selfCritique.length === 0
+	const approved = mappings.length === shotCards.length && selfCritique.length === 0
 
 	return createReviewArtifact({
 		stage: 'PROMPT_COMPILATION',
@@ -218,8 +221,12 @@ export function reviewPromptCompilation(
 		risk,
 		decision: decide(
 			approved ? 'APPROVED' : 'REVISE',
-			approved ? '모든 shot card가 provider prompt와 추적 가능하게 연결되었다.' : 'shot card와 provider prompt 사이의 사실검증이 실패했다.',
+			approved
+				? '모든 shot card가 provider prompt와 추적 가능하게 연결되었다.'
+				: 'shot card와 provider prompt 사이의 사실검증이 실패했다.',
 		),
-		nextStep: approved ? 'PROVIDER_EXECUTION' : 'prompt compilation을 다시 수행해 누락/모순을 수정한다.',
+		nextStep: approved
+			? 'PROVIDER_EXECUTION'
+			: 'prompt compilation을 다시 수행해 누락/모순을 수정한다.',
 	})
 }

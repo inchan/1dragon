@@ -1,8 +1,8 @@
-import { and, asc, eq } from 'drizzle-orm'
 import { NotificationEvent, jobStatusChangedEventSchema } from '@/domain/notification/entities.js'
 import { logger } from '@/infrastructure/logging/index.js'
 import { db } from '@/infrastructure/persistence/db.js'
 import { jobEvents } from '@/infrastructure/persistence/schema.js'
+import { and, asc, eq } from 'drizzle-orm'
 import { sseBroker } from './sse-broker.js'
 
 let timer: NodeJS.Timeout | null = null

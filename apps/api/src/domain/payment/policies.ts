@@ -49,7 +49,10 @@ type WatermarkBonusInput = {
 }
 
 export class WatermarkIncentivePolicy {
-	public static grantBonus(input: WatermarkBonusInput): { granted: boolean; nextBonusCredits: number } {
+	public static grantBonus(input: WatermarkBonusInput): {
+		granted: boolean
+		nextBonusCredits: number
+	} {
 		const maxMonthlyBonus = input.maxMonthlyBonus ?? 5
 		const isStarter = input.planTier === 'STARTER'
 

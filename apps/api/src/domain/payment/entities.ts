@@ -1,4 +1,4 @@
-import { PlanTier, SubscriptionStatus, type PlanTier as PlanTierType } from '@1dragon/shared'
+import { PlanTier, type PlanTier as PlanTierType, SubscriptionStatus } from '@1dragon/shared'
 
 type BillingCycle = 'MONTHLY' | 'YEARLY'
 
@@ -69,14 +69,15 @@ type SubscriptionInput = {
 	watermarkBonusCreditsEarned?: number
 }
 
-const ALLOWED_STATUS_TRANSITIONS: Readonly<Record<keyof typeof SubscriptionStatus, readonly (keyof typeof SubscriptionStatus)[]>> =
-	{
-		TRIAL: [SubscriptionStatus.ACTIVE, SubscriptionStatus.CANCELLED, SubscriptionStatus.EXPIRED],
-		ACTIVE: [SubscriptionStatus.PAST_DUE, SubscriptionStatus.CANCELLED, SubscriptionStatus.EXPIRED],
-		PAST_DUE: [SubscriptionStatus.ACTIVE, SubscriptionStatus.CANCELLED, SubscriptionStatus.EXPIRED],
-		CANCELLED: [SubscriptionStatus.EXPIRED, SubscriptionStatus.ACTIVE],
-		EXPIRED: [SubscriptionStatus.ACTIVE],
-	}
+const ALLOWED_STATUS_TRANSITIONS: Readonly<
+	Record<keyof typeof SubscriptionStatus, readonly (keyof typeof SubscriptionStatus)[]>
+> = {
+	TRIAL: [SubscriptionStatus.ACTIVE, SubscriptionStatus.CANCELLED, SubscriptionStatus.EXPIRED],
+	ACTIVE: [SubscriptionStatus.PAST_DUE, SubscriptionStatus.CANCELLED, SubscriptionStatus.EXPIRED],
+	PAST_DUE: [SubscriptionStatus.ACTIVE, SubscriptionStatus.CANCELLED, SubscriptionStatus.EXPIRED],
+	CANCELLED: [SubscriptionStatus.EXPIRED, SubscriptionStatus.ACTIVE],
+	EXPIRED: [SubscriptionStatus.ACTIVE],
+}
 
 export class InvalidSubscriptionTransitionError extends Error {
 	public constructor(from: keyof typeof SubscriptionStatus, to: keyof typeof SubscriptionStatus) {

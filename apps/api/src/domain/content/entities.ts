@@ -1,9 +1,4 @@
-import type {
-	HookPattern,
-	Platform,
-	ProductCategory,
-	SlideRole,
-} from '@1dragon/shared'
+import type { HookPattern, Platform, ProductCategory, SlideRole } from '@1dragon/shared'
 
 const MAX_HASHTAGS = 5
 const MIN_SLIDES = 3

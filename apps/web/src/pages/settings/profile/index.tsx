@@ -1,7 +1,17 @@
-import { useState, useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
+import {
+	Button,
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+	Input,
+	Label,
+} from '@1dragon/ui'
 import { createFileRoute } from '@tanstack/react-router'
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Label } from '@1dragon/ui'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useProfile, useUpdateProfile } from './hooks'
 
 export const Route = createFileRoute('/settings/profile/')({
@@ -97,8 +107,7 @@ function ProfileSettingsPage(): React.JSX.Element {
 	}
 
 	const hasChanges =
-		formData.name !== (profile?.name ?? '') ||
-		formData.avatarUrl !== (profile?.avatarUrl ?? '')
+		formData.name !== (profile?.name ?? '') || formData.avatarUrl !== (profile?.avatarUrl ?? '')
 
 	if (isLoading) {
 		return (
@@ -158,9 +167,7 @@ function ProfileSettingsPage(): React.JSX.Element {
 									placeholder={t('profile.namePlaceholder')}
 									aria-invalid={!!errors.name}
 								/>
-								{errors.name && (
-									<p className="text-sm text-destructive">{errors.name}</p>
-								)}
+								{errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
 							</div>
 
 							{/* Avatar URL Field */}
@@ -174,9 +181,7 @@ function ProfileSettingsPage(): React.JSX.Element {
 									placeholder={t('profile.avatarUrlPlaceholder')}
 									aria-invalid={!!errors.avatarUrl}
 								/>
-								{errors.avatarUrl && (
-									<p className="text-sm text-destructive">{errors.avatarUrl}</p>
-								)}
+								{errors.avatarUrl && <p className="text-sm text-destructive">{errors.avatarUrl}</p>}
 							</div>
 
 							{/* Email (Read-only) */}

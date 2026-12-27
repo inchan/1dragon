@@ -1,6 +1,6 @@
+import type { I2VGenerateInput, I2VGenerateOutput, I2VPort } from '@/domain/media/ports.js'
 import { PlanTier } from '@1dragon/shared'
 import { describe, expect, it, vi } from 'vitest'
-import type { I2VGenerateInput, I2VGenerateOutput, I2VPort } from '@/domain/media/ports.js'
 import { I2VProviderError } from './base-provider.js'
 import { AllI2VProvidersFailedError, ProviderRouter } from './provider-router.js'
 

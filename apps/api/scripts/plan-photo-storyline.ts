@@ -2,17 +2,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-	buildPhotoConditionedStorylinePrompt,
-} from '@/application/media/photo-conditioned-storyline.js'
-import {
+	type GeminiGenerateContentResponse,
 	buildDerivedShortformFromPhotoStorylineCandidate,
 	buildPhotoConditionedStorylineJsonSchema,
 	buildPhotoConditionedStorylineMarkdown,
 	extractGeminiText,
 	parsePhotoConditionedStorylineResponse,
 	selectRecommendedStorylineCandidate,
-	type GeminiGenerateContentResponse,
 } from '@/application/media/photo-conditioned-storyline-result.js'
+import { buildPhotoConditionedStorylinePrompt } from '@/application/media/photo-conditioned-storyline.js'
 import {
 	copyFile,
 	createRunContext,
@@ -102,8 +100,7 @@ function parseConfig(argv: string[]): CliConfig {
 		imagePath: ensureReadableFile(imageArg),
 		productCategory: getStringArg(args, 'product-category', 'FASHION') ?? 'FASHION',
 		cta: getStringArg(args, 'cta', '지금 코디 확인') ?? '지금 코디 확인',
-		model:
-			getStringArg(args, 'model', 'gemini-3-flash-preview') ?? 'gemini-3-flash-preview',
+		model: getStringArg(args, 'model', 'gemini-3-flash-preview') ?? 'gemini-3-flash-preview',
 		targetDurationSeconds: getNumberArg(args, 'target-duration-seconds', 16),
 		candidateCount: getNumberArg(args, 'candidate-count', 3),
 		bannedClaims: parseCsv(getStringArg(args, 'banned-claims')),
@@ -166,9 +163,7 @@ async function requestStorylinePlan(input: {
 
 	const data = await readJsonResponse(response)
 	if (!response.ok) {
-		throw new Error(
-			`Storyline planning failed (${response.status}): ${JSON.stringify(data)}`,
-		)
+		throw new Error(`Storyline planning failed (${response.status}): ${JSON.stringify(data)}`)
 	}
 
 	return data as GeminiGenerateContentResponse
@@ -219,8 +214,7 @@ async function main(): Promise<void> {
 
 	const storyline = parsePhotoConditionedStorylineResponse(rawText)
 	const selectedCandidate = selectRecommendedStorylineCandidate(storyline)
-	const derivedShortform =
-		buildDerivedShortformFromPhotoStorylineCandidate(selectedCandidate)
+	const derivedShortform = buildDerivedShortformFromPhotoStorylineCandidate(selectedCandidate)
 
 	const storylineJsonPath = path.join(config.outputDir, 'storyline.json')
 	writeJson(storylineJsonPath, {

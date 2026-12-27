@@ -1,4 +1,9 @@
-import { PlanTier, Platform, type PlanTier as PlanTierType, type Platform as PlatformType } from '@1dragon/shared'
+import {
+	PlanTier,
+	type PlanTier as PlanTierType,
+	Platform,
+	type Platform as PlatformType,
+} from '@1dragon/shared'
 import type {
 	CircuitBreakerPolicy,
 	DailyPublishHealthPolicy,

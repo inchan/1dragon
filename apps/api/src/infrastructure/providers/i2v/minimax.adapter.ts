@@ -24,7 +24,10 @@ export class MiniMaxI2VAdapter extends BaseI2VAdapter {
 		}
 	}
 
-	protected normalizeResponse(response: Record<string, unknown>, input: I2VGenerateInput): I2VGenerateOutput {
+	protected normalizeResponse(
+		response: Record<string, unknown>,
+		input: I2VGenerateInput,
+	): I2VGenerateOutput {
 		const output = response.output as { url?: string } | undefined
 		const clipUrl =
 			typeof output?.url === 'string'

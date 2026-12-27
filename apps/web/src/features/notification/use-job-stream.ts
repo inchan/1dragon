@@ -1,5 +1,5 @@
+import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
-import { QueryClient, useQueryClient } from '@tanstack/react-query'
 
 type JobStreamPayload = {
 	jobId: string
@@ -34,11 +34,15 @@ type UseJobStreamOptions = {
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 const clampPercent = (value: number): number => Math.max(0, Math.min(100, Math.round(value)))
 const toRecord = (value: unknown): Record<string, unknown> | null =>
-	(value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : null)
+	value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : null
 
 const parseJobStreamMessage = (rawData: string): JobStreamMessage | null => {
 	try {
-		const parsed = JSON.parse(rawData) as { type?: unknown; payload?: unknown; eventType?: unknown } | null
+		const parsed = JSON.parse(rawData) as {
+			type?: unknown
+			payload?: unknown
+			eventType?: unknown
+		} | null
 		if (!parsed || typeof parsed !== 'object') {
 			return null
 		}
@@ -114,7 +118,10 @@ const parseJobStreamMessage = (rawData: string): JobStreamMessage | null => {
 function applyJobMessageToQueryCache(
 	queryClient: QueryClient,
 	jobId: string,
-	message: Pick<JobStreamPayload, 'newStatus' | 'progress' | 'errorMessage' | 'retryCount' | 'canRetry'>,
+	message: Pick<
+		JobStreamPayload,
+		'newStatus' | 'progress' | 'errorMessage' | 'retryCount' | 'canRetry'
+	>,
 ): void {
 	queryClient.setQueryData(['media-job', jobId], (previous: unknown) => {
 		if (!previous || typeof previous !== 'object') {
@@ -132,7 +139,11 @@ function applyJobMessageToQueryCache(
 		}
 
 		const previousRecord = previous as Record<string, unknown>
-		if (!('job' in previousRecord) || typeof previousRecord.job !== 'object' || previousRecord.job === null) {
+		if (
+			!('job' in previousRecord) ||
+			typeof previousRecord.job !== 'object' ||
+			previousRecord.job === null
+		) {
 			return {
 				...previousRecord,
 				status: message.newStatus,
@@ -198,9 +209,7 @@ export function useJobStream({ jobId, enabled = true, onUpdate }: UseJobStreamOp
 				progress,
 				errorMessage: job.errorMessage ?? null,
 				retryCount:
-					typeof job.retryCount === 'number'
-						? Math.max(0, Math.round(job.retryCount))
-						: 0,
+					typeof job.retryCount === 'number' ? Math.max(0, Math.round(job.retryCount)) : 0,
 				canRetry: job.canRetry ?? false,
 			})
 
@@ -212,9 +221,7 @@ export function useJobStream({ jobId, enabled = true, onUpdate }: UseJobStreamOp
 					progress,
 					errorMessage: job.errorMessage ?? null,
 					retryCount:
-						typeof job.retryCount === 'number'
-							? Math.max(0, Math.round(job.retryCount))
-							: 0,
+						typeof job.retryCount === 'number' ? Math.max(0, Math.round(job.retryCount)) : 0,
 					canRetry: job.canRetry ?? false,
 					timestamp: new Date().toISOString(),
 				},
@@ -228,7 +235,9 @@ export function useJobStream({ jobId, enabled = true, onUpdate }: UseJobStreamOp
 
 			pollTimerRef.current = window.setInterval(async () => {
 				try {
-					const response = await fetch(`${BASE_URL}/api/v1/media/jobs/${jobId}`, { credentials: 'include' })
+					const response = await fetch(`${BASE_URL}/api/v1/media/jobs/${jobId}`, {
+						credentials: 'include',
+					})
 					const json = (await response.json()) as {
 						success?: boolean
 						data?: { job?: MediaJob }

@@ -26,7 +26,8 @@ export class TikTokBusinessAdapter {
 	) {}
 
 	public getAuthorizationUrl(input: SocialAuthorizationInput): string {
-		const baseUrl = this.options.baseUrl ?? 'https://business-api.tiktok.com/open_api/v1.3/oauth2/authorize/'
+		const baseUrl =
+			this.options.baseUrl ?? 'https://business-api.tiktok.com/open_api/v1.3/oauth2/authorize/'
 		const params = new URLSearchParams({
 			client_key: this.options.clientKey ?? 'snapvid-demo-client',
 			response_type: 'code',
@@ -41,7 +42,8 @@ export class TikTokBusinessAdapter {
 	public async exchangeCodeForToken(code: string): Promise<SocialAccessToken> {
 		if (this.options.clientKey && this.options.clientSecret) {
 			const response = await fetch(
-				this.options.baseUrl ?? 'https://business-api.tiktok.com/open_api/v1.3/oauth2/access_token/',
+				this.options.baseUrl ??
+					'https://business-api.tiktok.com/open_api/v1.3/oauth2/access_token/',
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },

@@ -1,37 +1,30 @@
 import { randomUUID } from 'node:crypto'
-import {
-	AgenticWorkflow,
-	PlanTier,
-	ProductCategory,
-	resolveAgenticExecutionPlan,
-	type AgenticExecutionPlan,
-	type ProductCategory as ProductCategoryType,
-} from '@1dragon/shared'
-import { Worker, type Job } from 'bullmq'
-import { eq } from 'drizzle-orm'
-import { NotificationEvent } from '@/domain/notification/entities.js'
-import { MediaReliabilityPolicyService } from '@/domain/media/services.js'
-import { config } from '@/shared/config.js'
-import { db } from '@/infrastructure/persistence/db.js'
-import { videoJobs } from '@/infrastructure/persistence/schema.js'
 import { GenerateVideoUseCase } from '@/application/media/generate-video.usecase.js'
 import { QualityControlService } from '@/application/media/quality-control.js'
 import {
-	applyShortformWorkflow,
 	type ShortformCreativeContext,
+	applyShortformWorkflow,
 } from '@/application/media/shortform-workflow.js'
 import { GenerateModelImageUseCase } from '@/application/model-persona/generate-model-image.usecase.js'
 import { SelectPersonaUseCase } from '@/application/model-persona/select-persona.usecase.js'
+import { MediaReliabilityPolicyService } from '@/domain/media/services.js'
+import type { JobStatus } from '@/domain/media/value-objects.js'
+import { NotificationEvent } from '@/domain/notification/entities.js'
 import { createChildLogger } from '@/infrastructure/logging/logger.js'
 import { FFmpegComposer } from '@/infrastructure/media/ffmpeg-composer.js'
 import { PromptBuilder } from '@/infrastructure/media/prompt-builder.js'
 import { sseBroker } from '@/infrastructure/notification/sse-broker.js'
+import { db } from '@/infrastructure/persistence/db.js'
 import { appendJobStatusEvent } from '@/infrastructure/persistence/job-event.helper.js'
 import {
 	ModelPersonaPresetRepositoryImpl,
 	ModelPersonaSelectionRepositoryImpl,
 } from '@/infrastructure/persistence/repositories/model-persona-selection.repository.js'
-import { RemoveBgAdapter } from '@/infrastructure/providers/remove-bg/remove-bg.adapter.js'
+import {
+	VideoJobRepositoryImpl,
+	VideoVariantRepositoryImpl,
+} from '@/infrastructure/persistence/repositories/video-job.repository.js'
+import { videoJobs } from '@/infrastructure/persistence/schema.js'
 import {
 	AllI2VProvidersFailedError,
 	GeminiVeoI2VAdapter,
@@ -41,16 +34,26 @@ import {
 	ProviderRouter,
 	RunwayI2VAdapter,
 } from '@/infrastructure/providers/i2v'
+import { GeminiModelCompositeAdapter } from '@/infrastructure/providers/image-gen/gemini-model-composite.adapter.js'
+import { RemoveBgAdapter } from '@/infrastructure/providers/remove-bg/remove-bg.adapter.js'
+import { config } from '@/shared/config.js'
 import {
+	type AgenticExecutionPlan,
+	AgenticWorkflow,
+	PlanTier,
+	ProductCategory,
+	type ProductCategory as ProductCategoryType,
+	resolveAgenticExecutionPlan,
+} from '@1dragon/shared'
+import { type Job, Worker } from 'bullmq'
+import { eq } from 'drizzle-orm'
+import {
+	type MediaGenerateDlqJobData,
+	type MediaGenerateJobData,
 	QueueName,
 	addJob,
 	redisConnection,
-	type MediaGenerateDlqJobData,
-	type MediaGenerateJobData,
 } from '../bullmq.config.js'
-import { VideoJobRepositoryImpl, VideoVariantRepositoryImpl } from '@/infrastructure/persistence/repositories/video-job.repository.js'
-import type { JobStatus } from '@/domain/media/value-objects.js'
-import { GeminiModelCompositeAdapter } from '@/infrastructure/providers/image-gen/gemini-model-composite.adapter.js'
 
 const logger = createChildLogger({ provider: QueueName.MEDIA_GENERATE })
 const reliabilityPolicy = new MediaReliabilityPolicyService()
@@ -76,7 +79,8 @@ const DEFAULT_COPY = {
 } as const
 
 const PRODUCT_CATEGORY_SET = new Set<string>(Object.values(ProductCategory))
-const FOOTWEAR_KEYWORD_PATTERN = /(신발|운동화|스니커|구두|로퍼|샌들|shoe|shoes|sneaker|sneakers|boot|boots|heel|heels)/i
+const FOOTWEAR_KEYWORD_PATTERN =
+	/(신발|운동화|스니커|구두|로퍼|샌들|shoe|shoes|sneaker|sneakers|boot|boots|heel|heels)/i
 const PROMPT_CHAIN_STAGES = ['입력 분석', '프롬프트 설계', '영상 생성', '품질 평가'] as const
 const PROMPT_CHAIN_DIRECTIVES = [
 	'Execute as a prompt chain: analyze product signals first, then design the scene prompt, then generate the final video.',
@@ -103,10 +107,7 @@ function canRetryByPolicy(retryCount: number): boolean {
 	return retryCount <= MAX_RETRY_COUNT
 }
 
-function appendUniqueValues(
-	base: ReadonlyArray<string>,
-	extras: ReadonlyArray<string>,
-): string[] {
+function appendUniqueValues(base: ReadonlyArray<string>, extras: ReadonlyArray<string>): string[] {
 	const seen = new Set<string>()
 	const merged: string[] = []
 
@@ -159,9 +160,7 @@ function normalizeCreativeContext(
 		return undefined
 	}
 
-	const traits = context.traits
-		?.map((value) => value.trim())
-		.filter((value) => value.length > 0)
+	const traits = context.traits?.map((value) => value.trim()).filter((value) => value.length > 0)
 	const normalized = {
 		...(context.location?.trim() ? { location: context.location.trim() } : {}),
 		...(context.profession?.trim() ? { profession: context.profession.trim() } : {}),
@@ -251,12 +250,9 @@ async function persistJobTransition(
 ): Promise<void> {
 	const normalizedStatus = input.newStatus as JobStatus
 	const progress = normalizeProgress(normalizedStatus)
-	const retryCount =
-		input.retryCount !== undefined ? buildRetryCount(input.retryCount) : undefined
+	const retryCount = input.retryCount !== undefined ? buildRetryCount(input.retryCount) : undefined
 	const startedAt =
-		normalizedStatus === 'ANALYZING' && input.previousStatus === 'QUEUED'
-			? new Date()
-			: undefined
+		normalizedStatus === 'ANALYZING' && input.previousStatus === 'QUEUED' ? new Date() : undefined
 	const completedAt = ['SUCCEEDED', 'FAILED', 'DEGRADED_FAILED'].includes(normalizedStatus)
 		? new Date()
 		: undefined
@@ -308,7 +304,9 @@ async function persistJobTransition(
 	sseBroker.publish(input.userId, 'JOB_STATUS_CHANGED', event)
 }
 
-export async function processMediaGenerateJob(job: Job<MediaGenerateJobData>): Promise<Record<string, unknown>> {
+export async function processMediaGenerateJob(
+	job: Job<MediaGenerateJobData>,
+): Promise<Record<string, unknown>> {
 	const repository = new VideoJobRepositoryImpl()
 	const router = new ProviderRouter({
 		RUNWAY: new RunwayI2VAdapter({
@@ -512,9 +510,9 @@ export async function processMediaGenerateJob(job: Job<MediaGenerateJobData>): P
 				: {}),
 			...(promptDirectives.length > 0 || workflowStages.length > 0
 				? {
-					promptDirectives,
-					workflowStages,
-				}
+						promptDirectives,
+						workflowStages,
+					}
 				: {}),
 			includeWatermark: planTier === PlanTier.FREE,
 			currentStatus,
@@ -548,9 +546,9 @@ export async function processMediaGenerateJob(job: Job<MediaGenerateJobData>): P
 						shortformWorkflowApplied: shortformWorkflow.enabled,
 						...(workflowStages.length > 0
 							? {
-								shortformWorkflowStages: workflowStages,
-								trendSnapshotDate: shortformWorkflow.trendSnapshotDate,
-							}
+									shortformWorkflowStages: workflowStages,
+									trendSnapshotDate: shortformWorkflow.trendSnapshotDate,
+								}
 							: {}),
 						...(modelPersonaSelectionId ? { modelPersonaSelectionId } : {}),
 					},
@@ -588,9 +586,9 @@ export async function processMediaGenerateJob(job: Job<MediaGenerateJobData>): P
 					shortformWorkflowApplied: shortformWorkflow.enabled,
 					...(workflowStages.length > 0
 						? {
-							shortformWorkflowStages: workflowStages,
-							trendSnapshotDate: shortformWorkflow.trendSnapshotDate,
-						}
+								shortformWorkflowStages: workflowStages,
+								trendSnapshotDate: shortformWorkflow.trendSnapshotDate,
+							}
 						: {}),
 					...(modelPersonaSelectionId ? { modelPersonaSelectionId } : {}),
 				},
@@ -626,7 +624,9 @@ export async function processMediaGenerateJob(job: Job<MediaGenerateJobData>): P
 				updatedAt: new Date(),
 				...(modelPersonaSelectionId ? { modelPersonaSelectionId } : {}),
 				errorMessage:
-					generated.status === 'FAILED' || generated.status === 'DEGRADED_FAILED' ? 'quality evaluation failed' : null,
+					generated.status === 'FAILED' || generated.status === 'DEGRADED_FAILED'
+						? 'quality evaluation failed'
+						: null,
 			})
 			.where(eq(videoJobs.id, jobId))
 
@@ -641,15 +641,12 @@ export async function processMediaGenerateJob(job: Job<MediaGenerateJobData>): P
 	} catch (error) {
 		const nextRetryCount = buildRetryCount(currentRetryCount + 1)
 		const queueHasMoreAttempts = (job.opts.attempts ?? 1) > job.attemptsMade + 1
-		const retryableByError =
-			!(error instanceof I2VProviderError) || error.retryable === true
-		const shouldRetry =
-			queueHasMoreAttempts &&
-			retryableByError &&
-			canRetryByPolicy(nextRetryCount)
+		const retryableByError = !(error instanceof I2VProviderError) || error.retryable === true
+		const shouldRetry = queueHasMoreAttempts && retryableByError && canRetryByPolicy(nextRetryCount)
 
 		const finalStatus = shouldRetry ? 'DEGRADED_FAILED' : 'FAILED'
-		const errorMessage = error instanceof Error ? error.message : '영상 생성 처리 중 오류가 발생했습니다.'
+		const errorMessage =
+			error instanceof Error ? error.message : '영상 생성 처리 중 오류가 발생했습니다.'
 
 		await persistJobTransition(repository, {
 			jobId,
@@ -730,9 +727,7 @@ export async function processMediaGenerateJob(job: Job<MediaGenerateJobData>): P
 }
 
 export function createMediaGenerateWorker(): Worker<MediaGenerateJobData> {
-	return new Worker(
-		QueueName.MEDIA_GENERATE,
-		async (job) => processMediaGenerateJob(job),
-		{ connection: redisConnection },
-	)
+	return new Worker(QueueName.MEDIA_GENERATE, async (job) => processMediaGenerateJob(job), {
+		connection: redisConnection,
+	})
 }

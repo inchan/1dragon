@@ -1,9 +1,9 @@
-import { createAuthClient } from 'better-auth/react';
+import { createAuthClient } from 'better-auth/react'
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
 export const authClient = createAuthClient({
 	baseURL: `${API_URL}/api/auth`,
-});
+})
 
-export type AuthClient = typeof authClient;
+export type AuthClient = typeof authClient

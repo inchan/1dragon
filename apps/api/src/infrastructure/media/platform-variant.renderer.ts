@@ -34,7 +34,9 @@ const DEFAULT_CONFIGS: Record<Platform, PlatformVariantConfig> = {
 }
 
 export class PlatformVariantRenderer {
-	public constructor(private readonly platformConfigs: Record<Platform, PlatformVariantConfig> = DEFAULT_CONFIGS) {}
+	public constructor(
+		private readonly platformConfigs: Record<Platform, PlatformVariantConfig> = DEFAULT_CONFIGS,
+	) {}
 
 	public getConfig(platform: Platform): PlatformVariantConfig {
 		return this.platformConfigs[platform]

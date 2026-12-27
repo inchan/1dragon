@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-	clampNarrationSpeed,
-	createDefaultCopyVariants,
-	selectCopyVariantById,
-} from './model'
+import { clampNarrationSpeed, createDefaultCopyVariants, selectCopyVariantById } from './model'
 
 describe('content-generation model helpers', () => {
 	it('creates three copy variants', () => {

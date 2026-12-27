@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest'
 import { Hono } from 'hono'
-import { requestLoggerMiddleware, honoLoggerMiddleware } from './request-logger.js'
-import { getLogContext, clearLogContext } from './context-logger.js'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { clearLogContext, getLogContext } from './context-logger.js'
+import { honoLoggerMiddleware, requestLoggerMiddleware } from './request-logger.js'
 
 describe('request-logger', () => {
 	describe('requestLoggerMiddleware', () => {

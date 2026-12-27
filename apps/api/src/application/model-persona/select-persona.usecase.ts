@@ -1,9 +1,9 @@
-import { ProductCategory, type ProductCategory as ProductCategoryType } from '@1dragon/shared'
 import type {
 	ModelPersonaPresetRepository,
 	PersonaPresetRecord,
 } from '@/domain/model-persona/ports.js'
 import { PersonaCategoryMatcher } from '@/domain/model-persona/services.js'
+import { ProductCategory, type ProductCategory as ProductCategoryType } from '@1dragon/shared'
 
 export type SelectPersonaInput = {
 	readonly detectedCategory: ProductCategoryType
@@ -81,7 +81,9 @@ function detectStyleHints(text: string): ReadonlyArray<'CASUAL' | 'FORMAL' | 'ST
 	return hints
 }
 
-function getCategoryPreferredStyles(category: ProductCategoryType): ReadonlyArray<'CASUAL' | 'FORMAL' | 'STREET' | 'MINIMAL'> {
+function getCategoryPreferredStyles(
+	category: ProductCategoryType,
+): ReadonlyArray<'CASUAL' | 'FORMAL' | 'STREET' | 'MINIMAL'> {
 	switch (category) {
 		case ProductCategory.FASHION:
 			return ['CASUAL', 'MINIMAL', 'STREET']

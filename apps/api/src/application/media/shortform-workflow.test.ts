@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyShortformWorkflow, SHORTFORM_WORKFLOW_STAGES } from './shortform-workflow.js'
+import { SHORTFORM_WORKFLOW_STAGES, applyShortformWorkflow } from './shortform-workflow.js'
 
 describe('applyShortformWorkflow', () => {
 	it('패션 카테고리에서 워크플로우를 활성화하고 트렌드/디렉션을 확장한다', () => {

@@ -214,7 +214,10 @@ export interface VideoJobRepository {
 		readonly startedAt?: Date
 		readonly completedAt?: Date
 	}): Promise<VideoJobRecord | null>
-	findByUserId(userId: string, query: VideoJobHistoryQuery): Promise<{
+	findByUserId(
+		userId: string,
+		query: VideoJobHistoryQuery,
+	): Promise<{
 		items: VideoJobRecord[]
 		total: number
 	}>

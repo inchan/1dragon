@@ -26,10 +26,7 @@ export class CompositeQualityValidator {
 		const naturalnessScore = normalizeScore(signals.naturalnessScore)
 		const artifactScore = normalizeScore(signals.artifactScore)
 
-		const score =
-			visibilityScore * 0.45 +
-			naturalnessScore * 0.35 +
-			artifactScore * 0.2
+		const score = visibilityScore * 0.45 + naturalnessScore * 0.35 + artifactScore * 0.2
 
 		return {
 			score,

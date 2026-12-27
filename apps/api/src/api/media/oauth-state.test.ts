@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateOAuthState, saveOAuthState, verifyOAuthState } from './oauth-state.js'
 
 // Redis mock
@@ -43,12 +43,7 @@ describe('OAuth state CSRF 보호', () => {
 
 			await saveOAuthState(mockRedis, state)
 
-			expect(mockRedis.set).toHaveBeenCalledWith(
-				`oauth:state:${state}`,
-				'1',
-				'EX',
-				600,
-			)
+			expect(mockRedis.set).toHaveBeenCalledWith(`oauth:state:${state}`, '1', 'EX', 600)
 			expect(mockRedis.set).toHaveBeenCalledTimes(1)
 		})
 	})

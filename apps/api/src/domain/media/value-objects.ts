@@ -1,7 +1,7 @@
 import {
 	Platform,
-	StylePreset,
 	type Platform as PlatformType,
+	StylePreset,
 	type StylePreset as StylePresetType,
 } from '@1dragon/shared'
 

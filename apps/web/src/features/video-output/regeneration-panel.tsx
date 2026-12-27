@@ -21,7 +21,11 @@ export function RegenerationPanel(props: RegenerationPanelProps): JSX.Element {
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<div className="flex flex-wrap items-center gap-2">
-					<Button type="button" onClick={props.onRegenerate} disabled={props.remainingAttempts <= 0}>
+					<Button
+						type="button"
+						onClick={props.onRegenerate}
+						disabled={props.remainingAttempts <= 0}
+					>
 						다른 스타일로 다시 만들기
 					</Button>
 					<p className="text-sm text-muted-foreground">남은 횟수: {props.remainingAttempts} / 5</p>
@@ -31,11 +35,19 @@ export function RegenerationPanel(props: RegenerationPanelProps): JSX.Element {
 					<div className="grid gap-3 md:grid-cols-2">
 						<div className="space-y-1">
 							<p className="text-xs font-medium">이전 버전</p>
-							<video className="w-full rounded border" src={props.previousVideoUrl ?? undefined} controls />
+							<video
+								className="w-full rounded border"
+								src={props.previousVideoUrl ?? undefined}
+								controls
+							/>
 						</div>
 						<div className="space-y-1">
 							<p className="text-xs font-medium">새 버전</p>
-							<video className="w-full rounded border" src={props.candidateVideoUrl ?? undefined} controls />
+							<video
+								className="w-full rounded border"
+								src={props.candidateVideoUrl ?? undefined}
+								controls
+							/>
 						</div>
 					</div>
 				)}

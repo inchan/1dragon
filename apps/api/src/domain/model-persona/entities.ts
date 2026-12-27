@@ -1,7 +1,7 @@
 import {
 	AgeRange,
-	Gender,
 	type AgeRange as AgeRangeType,
+	Gender,
 	type Gender as GenderType,
 } from '@1dragon/shared'
 

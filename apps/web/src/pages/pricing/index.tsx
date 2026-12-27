@@ -1,7 +1,23 @@
+import {
+	useCheckout,
+	useLimitedOffer,
+	usePlans,
+	useSubscribe,
+	useSubscription,
+} from '@/features/payment/hooks'
+import {
+	Button,
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+	Input,
+	Label,
+} from '@1dragon/ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Input, Label } from '@1dragon/ui'
-import { useCheckout, useLimitedOffer, usePlans, useSubscribe, useSubscription } from '@/features/payment/hooks'
 
 export const Route = createFileRoute('/pricing/')({
 	component: PricingPage,
@@ -125,7 +141,11 @@ function PricingPage(): React.JSX.Element {
 					</div>
 					<div className="space-y-2">
 						<Label htmlFor="paymentKey">Payment Key</Label>
-						<Input id="paymentKey" value={paymentKey} onChange={(e) => setPaymentKey(e.target.value)} />
+						<Input
+							id="paymentKey"
+							value={paymentKey}
+							onChange={(e) => setPaymentKey(e.target.value)}
+						/>
 					</div>
 					<div className="space-y-2">
 						<Label htmlFor="orderId">Order ID</Label>
@@ -142,7 +162,8 @@ function PricingPage(): React.JSX.Element {
 							checkout.mutate({
 								paymentKey,
 								orderId,
-								amount: billingCycle === 'MONTHLY' ? starterPlan.priceMonthly : starterPlan.priceYearly,
+								amount:
+									billingCycle === 'MONTHLY' ? starterPlan.priceMonthly : starterPlan.priceYearly,
 								method: paymentMethod,
 							})
 						}}

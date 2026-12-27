@@ -4,6 +4,7 @@
  */
 
 import { z } from 'zod'
+import { agenticExecutionPlanSchema, agenticModeSchema } from '../agentic'
 import {
 	jobStatusSchema,
 	platformSchema,
@@ -11,7 +12,6 @@ import {
 	stylePresetSchema,
 	subtitleStyleSchema,
 } from '../enums'
-import { agenticExecutionPlanSchema, agenticModeSchema } from '../agentic'
 
 // ── Request Schemas ──────────────────────────────────────────────────────────
 

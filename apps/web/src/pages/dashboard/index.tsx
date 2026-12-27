@@ -1,16 +1,16 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useMemo, useState, type JSX } from 'react'
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@1dragon/ui'
 import {
 	DownloadActions,
 	RegenerationPanel,
 	SocialSharePanel,
+	type VideoPlatform,
 	VideoPreviewPlayer,
+	type VideoVariantItem,
 	formatVideoFileName,
 	resolvePlatformLabel,
-	type VideoPlatform,
-	type VideoVariantItem,
 } from '@/features/video-output'
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@1dragon/ui'
+import { createFileRoute } from '@tanstack/react-router'
+import { type JSX, useMemo, useState } from 'react'
 
 export const Route = createFileRoute('/dashboard/')({
 	component: DashboardPage,
@@ -20,12 +20,14 @@ const INITIAL_VARIANTS: ReadonlyArray<VideoVariantItem> = [
 	{
 		platform: 'tiktok',
 		videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-		thumbnailUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg',
+		thumbnailUrl:
+			'https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg',
 	},
 	{
 		platform: 'youtube_shorts',
 		videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-		thumbnailUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg',
+		thumbnailUrl:
+			'https://storage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg',
 	},
 	{
 		platform: 'instagram_reels',
@@ -114,7 +116,7 @@ function DashboardPage(): JSX.Element {
 					? {
 							...variant,
 							videoUrl: candidateVideoUrl,
-					  }
+						}
 					: variant,
 			),
 		)

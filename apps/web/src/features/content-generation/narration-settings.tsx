@@ -1,4 +1,13 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Select } from '@1dragon/ui'
+import {
+	Button,
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+	Label,
+	Select,
+} from '@1dragon/ui'
 import type { JSX } from 'react'
 import type { NarrationVoice } from './types'
 
@@ -26,7 +35,11 @@ export function NarrationSettings(props: NarrationSettingsProps): JSX.Element {
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<div className="flex flex-wrap items-center gap-2">
-					<Button type="button" variant={props.enabled ? 'default' : 'outline'} onClick={props.onToggleEnabled}>
+					<Button
+						type="button"
+						variant={props.enabled ? 'default' : 'outline'}
+						onClick={props.onToggleEnabled}
+					>
 						{props.enabled ? '내레이션 사용 중' : '내레이션 끔'}
 					</Button>
 					<p className="text-xs text-muted-foreground">

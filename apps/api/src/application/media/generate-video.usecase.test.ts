@@ -1,13 +1,13 @@
-import { PlanTier } from '@1dragon/shared'
-import { describe, expect, it } from 'vitest'
+import type { PromptCompileShotMapping } from '@/domain/media'
 import type {
-	ComposerPort,
 	BuildPromptInput,
+	ComposerPort,
 	I2VGenerateOutput,
 	PromptBuilderPort,
 	RemoveBgPort,
 } from '@/domain/media/ports.js'
-import type { PromptCompileShotMapping } from '@/domain/media'
+import { PlanTier } from '@1dragon/shared'
+import { describe, expect, it } from 'vitest'
 import { GenerateVideoUseCase } from './generate-video.usecase.js'
 import { QualityControlService } from './quality-control.js'
 
@@ -166,10 +166,9 @@ describe('GenerateVideoUseCase', () => {
 			'GENERATING->COMPOSING',
 			'COMPOSING->RENDERING_VARIANTS',
 		])
-		expect([
-			'RENDERING_VARIANTS->SUCCEEDED',
-			'RENDERING_VARIANTS->DEGRADED_FAILED',
-		]).toContain(transitions[4])
+		expect(['RENDERING_VARIANTS->SUCCEEDED', 'RENDERING_VARIANTS->DEGRADED_FAILED']).toContain(
+			transitions[4],
+		)
 	})
 
 	it('stops before provider execution when prompt fact-check fails', async () => {

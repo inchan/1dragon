@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { I2VProviderError } from './base-provider.js'
 import { GeminiVeoI2VAdapter } from './gemini-veo.adapter.js'
 import { HailuoI2VAdapter } from './hailuo.adapter.js'
 import { MiniMaxI2VAdapter } from './minimax.adapter.js'
 import { RunwayI2VAdapter } from './runway.adapter.js'
-import { I2VProviderError } from './base-provider.js'
 
 const COMMON_INPUT = {
 	imageUrl: 'https://cdn.example.com/product.png',
@@ -42,7 +42,11 @@ describe('i2v adapters', () => {
 	})
 
 	it('normalizes runway response format', async () => {
-		const runwayBody = JSON.stringify({ id: 'rw_1', video_url: 'https://cdn.example.com/runway.mp4', duration_seconds: 12 })
+		const runwayBody = JSON.stringify({
+			id: 'rw_1',
+			video_url: 'https://cdn.example.com/runway.mp4',
+			duration_seconds: 12,
+		})
 		const fetchMock = vi.fn().mockResolvedValue({
 			ok: true,
 			status: 200,
@@ -61,7 +65,11 @@ describe('i2v adapters', () => {
 	})
 
 	it('normalizes hailuo response', async () => {
-		const hailuoBody = JSON.stringify({ task_id: 'h_1', result_url: 'https://cdn.example.com/hailuo.mp4', duration: 11 })
+		const hailuoBody = JSON.stringify({
+			task_id: 'h_1',
+			result_url: 'https://cdn.example.com/hailuo.mp4',
+			duration: 11,
+		})
 		const fetchMock = vi
 			.fn()
 			.mockResolvedValueOnce({ ok: true, status: 200, text: async () => hailuoBody })
@@ -74,7 +82,10 @@ describe('i2v adapters', () => {
 	})
 
 	it('normalizes minimax response', async () => {
-		const minimaxBody = JSON.stringify({ request_id: 'm_1', output: { url: 'https://cdn.example.com/minimax.mp4' } })
+		const minimaxBody = JSON.stringify({
+			request_id: 'm_1',
+			output: { url: 'https://cdn.example.com/minimax.mp4' },
+		})
 		const fetchMock = vi
 			.fn()
 			.mockResolvedValueOnce({ ok: true, status: 200, text: async () => minimaxBody })
@@ -88,7 +99,10 @@ describe('i2v adapters', () => {
 
 	describe('GeminiVeoI2VAdapter LRO polling', () => {
 		it('normalizes gemini response (videoUri already in response)', async () => {
-			const geminiBody = JSON.stringify({ name: 'g_1', videoUri: 'https://cdn.example.com/veo.mp4' })
+			const geminiBody = JSON.stringify({
+				name: 'g_1',
+				videoUri: 'https://cdn.example.com/veo.mp4',
+			})
 			const fetchMock = vi
 				.fn()
 				// 1. 이미지 다운로드

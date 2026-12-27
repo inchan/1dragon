@@ -1,6 +1,10 @@
 import { PlanTier, SubscriptionStatus } from '@1dragon/shared'
 import { describe, expect, it } from 'vitest'
-import { EntitlementSnapshot, InvalidSubscriptionTransitionError, Subscription } from './entities.js'
+import {
+	EntitlementSnapshot,
+	InvalidSubscriptionTransitionError,
+	Subscription,
+} from './entities.js'
 
 describe('payment/entities', () => {
 	it('creates entitlement snapshot from starter plan', () => {

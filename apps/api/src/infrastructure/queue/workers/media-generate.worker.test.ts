@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // vi.mock is hoisted — variables referenced inside factories must use vi.hoisted()
 const {
@@ -13,20 +13,19 @@ const {
 	mockSelectionFindByJobId,
 	mockGenerateModelImageExecute,
 	mockAddJob,
-} =
-	vi.hoisted(() => ({
-		mockFindById: vi.fn(),
-		mockUpdateStatus: vi.fn(),
-		mockVariantCreate: vi.fn(),
-		mockSseBrokerPublish: vi.fn(),
-		mockAppendJobStatusEvent: vi.fn(),
-		mockUseCaseExecute: vi.fn(),
-		mockPresetFindById: vi.fn(),
-		mockPresetListActive: vi.fn(),
-		mockSelectionFindByJobId: vi.fn(),
-		mockGenerateModelImageExecute: vi.fn(),
-		mockAddJob: vi.fn(),
-	}))
+} = vi.hoisted(() => ({
+	mockFindById: vi.fn(),
+	mockUpdateStatus: vi.fn(),
+	mockVariantCreate: vi.fn(),
+	mockSseBrokerPublish: vi.fn(),
+	mockAppendJobStatusEvent: vi.fn(),
+	mockUseCaseExecute: vi.fn(),
+	mockPresetFindById: vi.fn(),
+	mockPresetListActive: vi.fn(),
+	mockSelectionFindByJobId: vi.fn(),
+	mockGenerateModelImageExecute: vi.fn(),
+	mockAddJob: vi.fn(),
+}))
 
 vi.mock('../bullmq.config.js', () => ({
 	QueueName: {
@@ -191,10 +190,14 @@ describe('processMediaGenerateJob', () => {
 		await processMediaGenerateJob(job)
 
 		expect(mockSseBrokerPublish).toHaveBeenCalledTimes(2)
-		expect(mockSseBrokerPublish).toHaveBeenCalledWith('user_1', 'JOB_STATUS_CHANGED', expect.objectContaining({
-			type: 'JOB_STATUS_CHANGED',
-			userId: 'user_1',
-		}))
+		expect(mockSseBrokerPublish).toHaveBeenCalledWith(
+			'user_1',
+			'JOB_STATUS_CHANGED',
+			expect.objectContaining({
+				type: 'JOB_STATUS_CHANGED',
+				userId: 'user_1',
+			}),
+		)
 	})
 
 	it('uses job payload productCategory, moods, keywords, copy when provided', async () => {
@@ -276,7 +279,12 @@ describe('processMediaGenerateJob', () => {
 					variants: [
 						{
 							platform: 'TIKTOK',
-							asset: { width: 1080, height: 1920, durationSec: 15, url: 'https://cdn.example.com/tiktok.mp4' },
+							asset: {
+								width: 1080,
+								height: 1920,
+								durationSec: 15,
+								url: 'https://cdn.example.com/tiktok.mp4',
+							},
 							hasWatermark: false,
 						},
 					],
@@ -420,7 +428,12 @@ describe('processMediaGenerateJob', () => {
 					expect.stringContaining('Workflow execution order'),
 					expect.stringContaining('성수동'),
 				]),
-				workflowStages: expect.arrayContaining(['상품 분석', '트렌드 리서치', '비판 리뷰', '비전 평가']),
+				workflowStages: expect.arrayContaining([
+					'상품 분석',
+					'트렌드 리서치',
+					'비판 리뷰',
+					'비전 평가',
+				]),
 			}),
 		)
 	})
@@ -454,7 +467,7 @@ describe('processMediaGenerateJob', () => {
 			expect.objectContaining({
 				jobId: expect.stringContaining('project_1:dlq:'),
 			}),
-			)
+		)
 	})
 
 	it('rethrows retryable failures while attempts remain', async () => {

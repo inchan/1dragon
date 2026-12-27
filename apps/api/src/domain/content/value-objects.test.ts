@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
 	ContentFormatVO,
-	HookPatternVO,
-	SlideSpecVO,
 	ContentToneVO,
+	HookPatternVO,
 	PLATFORM_SLIDE_SPECS,
+	SlideSpecVO,
 } from './value-objects.js'
 
 describe('content/value-objects', () => {
@@ -18,9 +18,7 @@ describe('content/value-objects', () => {
 		})
 
 		it('throws for invalid content format', () => {
-			expect(() => new ContentFormatVO('PODCAST')).toThrowError(
-				'Invalid content format: PODCAST',
-			)
+			expect(() => new ContentFormatVO('PODCAST')).toThrowError('Invalid content format: PODCAST')
 		})
 
 		it('compares equality', () => {
@@ -69,12 +67,12 @@ describe('content/value-objects', () => {
 		})
 
 		it('rejects slide count outside 3-10 range', () => {
-			expect(
-				() => new SlideSpecVO({ width: 1024, height: 1536, slideCount: 2 }),
-			).toThrowError('Slide count must be between 3 and 10')
-			expect(
-				() => new SlideSpecVO({ width: 1024, height: 1536, slideCount: 11 }),
-			).toThrowError('Slide count must be between 3 and 10')
+			expect(() => new SlideSpecVO({ width: 1024, height: 1536, slideCount: 2 })).toThrowError(
+				'Slide count must be between 3 and 10',
+			)
+			expect(() => new SlideSpecVO({ width: 1024, height: 1536, slideCount: 11 })).toThrowError(
+				'Slide count must be between 3 and 10',
+			)
 		})
 
 		it('accepts custom slide count within range', () => {

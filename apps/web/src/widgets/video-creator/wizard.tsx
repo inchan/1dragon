@@ -29,13 +29,13 @@ import { api } from '@/lib/api'
 import {
 	AgenticMode,
 	AgenticWorkflow,
-	ProductCategory,
 	type AgenticWorkflowType,
+	ProductCategory,
 	type ProductCategory as ProductCategoryType,
 	StoryConceptFamily,
 	type StoryConceptFamily as StoryConceptFamilyType,
-	resolveAgenticExecutionPlan,
 	type StylePreset,
+	resolveAgenticExecutionPlan,
 } from '@1dragon/shared'
 import {
 	Button,
@@ -256,8 +256,7 @@ export function VideoCreatorWizard(): JSX.Element {
 				platforms: [mapPlatformForApi(state.preview.selectedPlatform)],
 				duration: CREATE_JOB_DEFAULT_DURATION,
 				autoShortformWorkflow: true,
-				skipWearableComposite:
-					!state.persona.skip && Boolean(state.persona.compositeImageUrl),
+				skipWearableComposite: !state.persona.skip && Boolean(state.persona.compositeImageUrl),
 				...(!state.persona.skip && selectedPersonaOption?.id
 					? { personaId: selectedPersonaOption.id }
 					: {}),
@@ -419,11 +418,8 @@ export function VideoCreatorWizard(): JSX.Element {
 					? state.persona.compositeImageUrl
 					: analysis.originalImageUrl
 			const selectedPersonaId =
-				!state.persona.skip && selectedPersonaOption?.id
-					? selectedPersonaOption.id
-					: undefined
-			const skipWearableComposite =
-				!state.persona.skip && Boolean(state.persona.compositeImageUrl)
+				!state.persona.skip && selectedPersonaOption?.id ? selectedPersonaOption.id : undefined
+			const skipWearableComposite = !state.persona.skip && Boolean(state.persona.compositeImageUrl)
 
 			const jobResult = await api.createVideoJob({
 				imageUrl: effectiveImageUrl,
@@ -696,12 +692,8 @@ export function VideoCreatorWizard(): JSX.Element {
 							<p>
 								전략: <strong>{formatAgenticWorkflowLabel(activeAgenticPlan.workflow)}</strong>
 							</p>
-							<p className="text-muted-foreground">
-								소울: {activeAgenticPlan.mission.soul}
-							</p>
-							<p className="text-muted-foreground">
-								목적: {activeAgenticPlan.mission.purpose}
-							</p>
+							<p className="text-muted-foreground">소울: {activeAgenticPlan.mission.soul}</p>
+							<p className="text-muted-foreground">목적: {activeAgenticPlan.mission.purpose}</p>
 							<p className="text-muted-foreground">{activeAgenticPlan.reasoning.join(' ')}</p>
 							<p className="text-xs text-muted-foreground">
 								단계: {activeAgenticPlan.steps.join(' -> ')}
@@ -721,9 +713,7 @@ export function VideoCreatorWizard(): JSX.Element {
 									? '숏폼 플래너 사용'
 									: '기본 프롬프트 사용'}{' '}
 								·{' '}
-								{activeAgenticPlan.features.wearableComposite
-									? '착장 합성 사용'
-									: '원본 상품 유지'}{' '}
+								{activeAgenticPlan.features.wearableComposite ? '착장 합성 사용' : '원본 상품 유지'}{' '}
 								· 품질 게이트 사용
 							</p>
 						</CardContent>

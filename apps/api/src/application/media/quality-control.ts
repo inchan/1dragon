@@ -15,7 +15,10 @@ export class QualityControlService {
 		readonly threshold?: number
 	}): QualityControlEvaluation {
 		const threshold = input.threshold ?? this.threshold
-		const similarityScore = this.calculateSimilarityScore(input.originalImageUrl, input.generatedVideoUrl)
+		const similarityScore = this.calculateSimilarityScore(
+			input.originalImageUrl,
+			input.generatedVideoUrl,
+		)
 
 		return {
 			similarityScore,

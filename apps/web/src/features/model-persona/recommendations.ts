@@ -145,7 +145,11 @@ function getCategoryStylePreference(category: ProductCategory): ModelPersonaStyl
 	}
 }
 
-function scorePersona(option: ModelPersonaOption, category: ProductCategory, targetAudience: string): number {
+function scorePersona(
+	option: ModelPersonaOption,
+	category: ProductCategory,
+	targetAudience: string,
+): number {
 	const normalized = targetAudience.trim().toLowerCase()
 	const genderHint = detectGenderHint(normalized)
 	const ageHint = detectAgeHint(normalized)
@@ -198,11 +202,12 @@ export function resolvePersonaSelection(
 	catalog: ReadonlyArray<ModelPersonaOption>,
 	selection: ModelPersonaSelection,
 ): ModelPersonaOption {
-	const found = catalog.find((item) =>
-		item.gender === selection.gender &&
-		item.ageRange === selection.ageRange &&
-		item.bodyType === selection.bodyType &&
-		item.style === selection.style,
+	const found = catalog.find(
+		(item) =>
+			item.gender === selection.gender &&
+			item.ageRange === selection.ageRange &&
+			item.bodyType === selection.bodyType &&
+			item.style === selection.style,
 	)
 
 	if (found) {

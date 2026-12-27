@@ -85,10 +85,13 @@ export interface SlideshowRepository {
 	create(input: SlideshowCreateInput): Promise<SlideshowRecord>
 	findById(id: string, userId: string): Promise<SlideshowRecord | null>
 	updateStatus(id: string, status: string): Promise<SlideshowRecord | null>
-	findByUserId(userId: string, query: {
-		readonly limit: number
-		readonly offset: number
-	}): Promise<{
+	findByUserId(
+		userId: string,
+		query: {
+			readonly limit: number
+			readonly offset: number
+		},
+	): Promise<{
 		readonly items: ReadonlyArray<SlideshowRecord>
 		readonly total: number
 	}>

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
 import { planStory } from '@/application/media/story-planner.js'
+import { describe, expect, it } from 'vitest'
 import { PromptBuilder } from './prompt-builder.js'
 
 describe('PromptBuilder', () => {
@@ -55,7 +55,9 @@ describe('PromptBuilder', () => {
 
 		for (const prompt of [output.runway, output.hailuo, output.geminiVeo, output.minimax]) {
 			expect(prompt).toContain('real influencer advertisement')
-			expect(prompt).toContain('Narrative timeline: 0-2s hook, 2-10s demonstration/social proof, 10-15s CTA close.')
+			expect(prompt).toContain(
+				'Narrative timeline: 0-2s hook, 2-10s demonstration/social proof, 10-15s CTA close.',
+			)
 			expect(prompt).toContain('Use authentic UGC language')
 			expect(prompt).toContain('Text overlay rule')
 		}

@@ -1,12 +1,12 @@
-import { Hono } from 'hono'
+import { ErrorCode, isErr, isOk } from '@1dragon/shared'
+import { onboardingRequestSchema, updateProfileRequestSchema } from '@1dragon/shared'
 import { eq } from 'drizzle-orm'
+import { Hono } from 'hono'
 import { requireAuth } from '../../infrastructure/auth/hono-handler.js'
-import { scheduleAccountDeletion, cancelAccountDeletion } from './controller.js'
-import { isOk, isErr, ErrorCode } from '@1dragon/shared'
 import { logger } from '../../infrastructure/logging/index.js'
 import { db } from '../../infrastructure/persistence/db.js'
 import { users } from '../../infrastructure/persistence/schema.js'
-import { updateProfileRequestSchema, onboardingRequestSchema } from '@1dragon/shared'
+import { cancelAccountDeletion, scheduleAccountDeletion } from './controller.js'
 
 /**
  * Users API 라우터

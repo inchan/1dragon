@@ -20,7 +20,10 @@ export class HailuoI2VAdapter extends BaseI2VAdapter {
 		}
 	}
 
-	protected normalizeResponse(response: Record<string, unknown>, input: I2VGenerateInput): I2VGenerateOutput {
+	protected normalizeResponse(
+		response: Record<string, unknown>,
+		input: I2VGenerateInput,
+	): I2VGenerateOutput {
 		const clipUrl =
 			typeof response.result_url === 'string'
 				? response.result_url
@@ -36,8 +39,7 @@ export class HailuoI2VAdapter extends BaseI2VAdapter {
 					? Math.max(1, Math.round(response.duration))
 					: input.durationSec,
 			metadata: {
-				providerRequestId:
-					typeof response.task_id === 'string' ? response.task_id : undefined,
+				providerRequestId: typeof response.task_id === 'string' ? response.task_id : undefined,
 				raw: response,
 			},
 		}

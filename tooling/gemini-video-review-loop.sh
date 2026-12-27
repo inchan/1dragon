@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="$ROOT_DIR/.env.test"
-VIDEO_DIR="$ROOT_DIR/apps/api/scripts/output"
+VIDEO_DIR="$ROOT_DIR/artifacts/live-media-smoke"
 MODEL="gemini-2.5-flash"
 REVIEW_BACKEND="api"
 ITERATIONS=5
@@ -36,7 +36,7 @@ Usage:
 
 Options:
   --env-file <path>              Env file to source. Default: .env.test
-  --video-dir <dir>              Directory to scan for candidate videos
+  --video-dir <dir>              Directory with *.mp4 or */output.mp4 (default: artifacts/live-media-smoke)
   --videos <comma-list>          Explicit candidate video paths or basenames
   --iterations <n>               Number of videos to review. Default: 5
   --model <name>                 Gemini reviewer model. Default: gemini-2.5-flash
@@ -133,8 +133,8 @@ import sys
 video_dir = Path(sys.argv[1])
 limit = int(sys.argv[2])
 videos = sorted(
-    [p for p in video_dir.glob("*.mp4") if p.is_file()],
-    key=lambda p: (p.stat().st_mtime, p.name),
+    [p for pattern in ("*.mp4", "*/output.mp4") for p in video_dir.glob(pattern) if p.is_file()],
+    key=lambda p: (p.stat().st_mtime, str(p)),
     reverse=True,
 )
 for path in videos[:limit]:

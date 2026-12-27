@@ -36,3 +36,10 @@ pnpm-debug.log*
 
 # Local/generated artifacts
 artifacts/
+apps/api/scripts/output/
+*.tsbuildinfo
+.!*
+.env.test
+.claude/settings.local.json
+.climpire-worktrees/
+.climpire/project-context.meta

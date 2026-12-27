@@ -753,7 +753,7 @@ fi
 echo ""
 echo "== ad review =="
 REVIEW_ARGS=(
-	--env-file "$ROOT_DIR/.env.test"
+	--env-file "$ENV_FILE"
 	--image "$PRODUCT_IMAGE"
 	--videos "$VIDEO_PATH"
 	--iterations 1

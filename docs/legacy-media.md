@@ -2,6 +2,10 @@
 
 [현재 로드맵](ROADMAP.md)을 먼저 확인한다. 아래는 과거 실행 예시로, 루트에서 실행하며 일부 명령은 외부 API를 호출한다.
 
+[이전 실험 영상 9개](https://github.com/inchan/1dragon/tree/1e1e1e9f1be57f5ec61ce9f54e70b4ae6d22b637/apps/api/scripts/output)는 당시 커밋에서 확인할 수 있다. 새 영상은 `artifacts/live-media-smoke/<run-id>/output.mp4`에 저장한다.
+
+Gemini 실험 시 루트에 로컬 전용 `.env.test`를 만들고 필요한 변수만 설정한다. API 방식은 `GEMINI_VEO_API_KEY`를 사용한다. 키를 브라우저 환경 변수에 넣거나 커밋하지 않는다.
+
 ## 테스트 이미지/영상 검증
 
 생성된 산출물은 `ffprobe` 기반 로컬 검증 스크립트로 빠르게 확인할 수 있습니다.
@@ -84,7 +88,7 @@ pnpm media:smoke:shortform -- \
 ```bash
 pnpm media:review:gemini -- \
   --image /absolute/path/to/source-image.png \
-  --video-dir apps/api/scripts/output \
+  --video-dir artifacts/live-media-smoke \
   --iterations 3 \
   --review-backend cli-then-api \
   --hook "첫 장면부터 시선 정지" \

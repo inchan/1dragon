@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { pickLatestArtifact } from './media-artifacts.mjs'
 
 const ROOT = process.cwd()
 const ARTIFACTS_DIR = path.join(ROOT, 'artifacts')
@@ -13,7 +14,7 @@ async function main() {
 
 	const imagePath = args.image
 		? path.resolve(args.image)
-		: await pickLatest(ARTIFACTS_DIR, 'test-product-', '.png')
+		: await pickLatestArtifact(ARTIFACTS_DIR, await readdir(ARTIFACTS_DIR), 'test-product-', '.png')
 	if (!imagePath) throw new Error('이미지 파일을 찾지 못했습니다. --image로 경로를 전달해주세요.')
 
 	const intent = args.intent ?? '테스트 영상의 목적과 메시지를 명확히 전달한다.'
@@ -112,35 +113,17 @@ function parseArgs(argv) {
 	return args
 }
 
-async function pickLatest(dir, prefix, suffix) {
-	let entries = []
-	try {
-		entries = await readdir(dir)
-	} catch {
-		return null
-	}
-	const matches = []
-	for (const e of entries) {
-		if (!e.startsWith(prefix) || !e.endsWith(suffix)) continue
-		const p = path.join(dir, e)
-		const s = await stat(p)
-		matches.push({ p, m: s.mtimeMs })
-	}
-	matches.sort((a, b) => b.m - a.m)
-	return matches[0]?.p ?? null
-}
-
 function renderVideo({ imagePath, videoPath, headline, intent, cta, variant, drawtextAvailable }) {
 	const zoomSpeed = (0.0005 + variant * 0.0002).toFixed(4)
 	const boxAlpha = Math.min(0.35 + variant * 0.05, 0.55).toFixed(2)
 	const hue = variant * 6
 	const vfParts = [
-		`scale=1080:1920`,
+		'scale=1080:1920',
 		`zoompan=z='min(zoom+${zoomSpeed},1.15)':d=375:s=1080x1920`,
-		`eq=saturation=1.0:contrast=1.02`,
+		'eq=saturation=1.0:contrast=1.02',
 		`hue=h=${hue}`,
 		`drawbox=x=50:y=1320:w=980:h=520:color=black@${boxAlpha}:t=fill`,
-		`drawbox=x=80:y=1700:w=920:h=8:color=#fbbf24@0.95:t=fill`,
+		'drawbox=x=80:y=1700:w=920:h=8:color=#fbbf24@0.95:t=fill',
 	]
 
 	if (drawtextAvailable) {

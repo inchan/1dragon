@@ -384,9 +384,9 @@ function buildCandidatePlan(input: {
 	const hooks = [
 		`${input.productBrief.productName} 왜 반응 좋지?`,
 		`${input.productBrief.targetAge}가 멈추는 이유`,
-		`입으면 바로 분위기 달라짐`,
-		`첫 2초에 저장각 나오는 컷`,
-		`댓글 부르는 핏체크 시작`,
+		'입으면 바로 분위기 달라짐',
+		'첫 2초에 저장각 나오는 컷',
+		'댓글 부르는 핏체크 시작',
 	]
 	const proofs = [
 		`${input.productBrief.productPromise} ${signal.summary}`,
@@ -773,7 +773,7 @@ function toMarkdown(summary: {
 		lines.push(`- ${member.title}: ${member.responsibility}`)
 	}
 	lines.push('')
-	lines.push(`## Best Candidate`)
+	lines.push('## Best Candidate')
 	lines.push(`- loop: ${String(summary.best.index)}`)
 	lines.push(`- video: ${String(summary.best.videoPath)}`)
 	lines.push(`- score: ${String(summary.best.score)}`)

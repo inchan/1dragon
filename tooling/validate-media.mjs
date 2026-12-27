@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { constants as fsConstants } from 'node:fs'
 import { access, mkdir, readdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { pickLatestArtifact } from './media-artifacts.mjs'
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg'])
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.mov', '.webm'])
@@ -134,23 +135,6 @@ async function resolveLatestArtifacts(errors) {
 		imagePath,
 		videoPath,
 	}
-}
-
-async function pickLatestArtifact(directoryPath, entries, prefix, suffix) {
-	const matches = await Promise.all(
-		entries
-			.filter((entry) => entry.startsWith(prefix) && entry.endsWith(suffix))
-			.map(async (entry) => ({
-				name: entry,
-				mtimeMs: (await stat(path.join(directoryPath, entry))).mtimeMs,
-			})),
-	)
-
-	const latest = matches.sort(
-		(left, right) => right.mtimeMs - left.mtimeMs || right.name.localeCompare(left.name),
-	)[0]
-
-	return latest ? path.join(directoryPath, latest.name) : null
 }
 
 async function validateImage(inputPath, ffprobeAvailable, errors) {

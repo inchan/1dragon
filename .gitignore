@@ -1,45 +1,13 @@
-# Dependencies
 node_modules/
-
-# Build outputs
 dist/
-build/
-.turbo/
-
-# Environment
+coverage/
+artifacts/
 .env
-.env.local
-.env.*.local
-
-# IDE
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.DS_Store
 .vscode/
 .idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Testing
-coverage/
-playwright-report/
-test-results/
-
-# Logs
-*.log
-npm-debug.log*
-pnpm-debug.log*
-
-# Sentry
-.sentryclirc
-
-# Local/generated artifacts
-artifacts/
-apps/api/scripts/output/
-*.tsbuildinfo
-.!*
-.env.test
 .claude/settings.local.json
-.climpire-worktrees/
-.climpire/project-context.meta

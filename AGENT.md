@@ -1,3 +1,0 @@
-# 1Dragon
-
-모든 개발 도구는 [공통 지침](AGENTS.md)과 [현재 로드맵](docs/ROADMAP.md)을 따른다.

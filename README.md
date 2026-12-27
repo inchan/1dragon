@@ -1,63 +1,55 @@
 # 1Dragon
 
-판매자가 보유한 상품 설명과 사진을 한 번 저장하고, 검증된 정보로 인스타그램 이미지·짧은 제품 영상·유튜브 광고를 제작하는 프로젝트다.
+상품 원문과 사진을 보관하고 상세 이미지의 글자를 원본 위치와 함께 추출하는 운영자용 CLI다. 현재 범위는 **수집·복원과 OCR** 두 단계다.
 
-**지금 실행할 수 있는 기능**은 운영자용 상품 자료 가져오기와 복원이다. 상품 하나의 썸네일, 대표·추가·옵션 사진과 상세 이미지 순서를 보존한다. 원본 파일을 잃어도 저장소와 PostgreSQL에서 특정 버전을 복원할 수 있다. 네이버 실계정 수집과 OCR 기반 자동 제작은 [로드맵](docs/ROADMAP.md)에서 구분해 관리한다.
+| 명령 | 입력 | 결과 |
+| --- | --- | --- |
+| `catalog import` | 판매자 자료 폴더 | 상품·옵션과 이미지 순서를 PostgreSQL에 저장하고 원본 파일을 비공개 폴더에 보관한다. |
+| `catalog restore` | 수집 버전 ID, 새 폴더 | 원본 바이트와 해시를 대조해 재입력 가능한 폴더를 만든다. |
+| `catalog ocr` | 수집 버전 ID | 상세 이미지만 로컬에서 읽고 텍스트·단어 좌표·신뢰도를 PostgreSQL에 보관한다. |
+
+네이버 스마트스토어 자료를 우선한다. 현재 입력은 판매자가 제공한 `manifest.json`과 이미지다. 출처 URL은 기록만 하며 스토어 목록을 자동 탐색하거나 로그인하지 않는다. 외부 모델 API 키는 필요 없다.
 
 ## 시작하기
 
-Node.js 20 이상, pnpm 9.15.0, PostgreSQL 16을 사용한다. 아래 예시는 저장소 루트에서 비어 있는 **개발용 DB**를 대상으로 실행한다. 기존 운영 DB에 자동으로 적용하지 않는다.
+개발 환경은 Node.js 22, pnpm 9.15.0, PostgreSQL 16, Tesseract 5를 기준으로 한다. Ubuntu에서는 아래처럼 OCR 엔진과 테스트에 필요한 글꼴을 설치한다.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y tesseract-ocr tesseract-ocr-kor tesseract-ocr-eng fonts-noto-cjk fonts-dejavu-core
+tesseract --list-langs
+```
+
+아래 명령은 저장소 루트에서 로컬 개발 DB를 사용한다. `.env.example`은 변수 목록이며 CLI는 내보낸 환경 변수를 읽는다. 저장소와 입력 자료를 분리하고 실제 상품 파일은 Git에 넣지 않는다.
 
 ```bash
 pnpm install --frozen-lockfile
 docker compose up -d --wait postgres
-export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/1dragon
-export CATALOG_STORAGE="$PWD/artifacts/catalog-private"
-pnpm --filter @1dragon/api exec drizzle-kit migrate --config=drizzle-kit.config.ts
+export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/1dragon
+export CATALOG_STORAGE="$PWD/artifacts/private"
+pnpm db:migrate
 ```
 
-[상품 자료 형식과 실행 예시](docs/catalog.md)에 따라 `manifest.json`과 이미지가 있는 폴더를 준비한다. 입력과 출력에 절대 경로를 사용한다.
+[자료 준비와 예제 실행](docs/catalog.md)에 따라 폴더를 준비한다. 수집 결과의 `snapshotId`를 OCR과 복원에 사용한다.
 
 ```bash
-pnpm --filter @1dragon/api catalog import "$PWD/artifacts/bundle"
-# 위 결과의 snapshotId를 사용한다. 복원 대상은 아직 없는 디렉터리다.
-pnpm --filter @1dragon/api catalog restore "<snapshotId>" "$PWD/artifacts/restored"
+pnpm -s catalog import "$PWD/artifacts/bundle"
+export SNAPSHOT_ID='<snapshotId>'
+pnpm -s catalog ocr "$SNAPSHOT_ID"
+pnpm -s catalog restore "$SNAPSHOT_ID" "$PWD/artifacts/restored"
 ```
 
-상품 수집 CLI에는 Redis, 모델 API 키, 웹 서버가 필요 없다. 기존 앱은 [.env.example](.env.example)을 참고해 API와 웹 환경 변수를 설정하고 `docker compose up -d --wait postgres redis` 후 `pnpm dev`로 시작한다.
-
-기존 웹 로그인을 새 DB에서 사용하려면 [인증 스키마](apps/api/src/infrastructure/auth/schema.ts)의 `user`, `session`, `account`, `verification` 테이블도 준비한다. 위 마이그레이션에는 포함되지 않는다. 상품 수집 CLI는 이 네 테이블을 사용하지 않는다.
-
-## 데이터와 제작 흐름
-
-| 단계 | 보존하는 정보 | 기준 |
-| --- | --- | --- |
-| 수집 | 상품 식별자, 가격·옵션·원문, 이미지 파일, 배치 순서, 실패 이력 | [수집 명세](openspec/specs/product-ingestion/spec.md) |
-| 해석 | 원문 필드, OCR 좌표, 검증된 수치와 조건 | [근거 명세](openspec/specs/product-evidence/spec.md) |
-| 기획 | 사실과 문구, 사진과 장면, 채널별 권리의 연결 | [제작 지시서](docs/prompts/creative-brief.md) |
-| 제작·검수 | 실제 출력 파일과 채택·보류 사유 | [제품 요구사항](docs/03-product/PRD.md) |
-
-`apps/api`는 Hono, Drizzle, PostgreSQL을 사용한다. `apps/web`은 React와 Vite, `packages/shared`는 Zod 기반 계약을 관리한다. 기존 미디어 작업은 BullMQ와 Redis를 이용한다. 상품 수집과 기존 단일 사진 분석은 독립 실행 경로다.
+명령은 JSON을 출력한다. 종료 코드 0은 완료, 2는 일부 누락이나 판독 보류, 1은 실행 실패다. OCR은 판매자 원문과 분리해 저장한다. 판독 결과를 확정된 상품 정보로 간주하지 않는다.
 
 ## 검증
 
 ```bash
-pnpm --filter @1dragon/api test catalog
-pnpm --filter @1dragon/api typecheck:scripts
+pnpm check
 pnpm typecheck
-pnpm lint
-pnpm format:check
-pnpm test
 pnpm build
+pnpm test
 ```
 
-실제 DB 왕복은 [격리 DB 검증 절차](docs/catalog.md#통합-검증)를 따른다. 테스트 DB를 명시하지 않으면 해당 테스트를 건너뛴다. 전체 검사에서 기존 오류가 있다면 기준 브랜치와 변경분을 대조한다.
+`CATALOG_TEST_DATABASE_URL`이 없으면 DB 테스트 두 개를 건너뛴다. [통합 검증](docs/catalog.md#통합-검증)에서는 실제 PostgreSQL과 Tesseract로 수집, 중복 처리, 인식, 복원, 재수집을 확인한다. 빌드 후에는 `node dist/cli.js`로 실행하며 프로젝트 루트의 `migrations/` 폴더를 유지한다.
 
-## 작업 안내
-
-- [공통 개발 지침](AGENTS.md) · [현재 문서와 이전 연구](docs/INDEX.md) · [로드맵](docs/ROADMAP.md)
-- [기존 미디어 실험 실행법](docs/legacy-media.md) · 외부 모델 호출과 비용이 발생할 수 있다.
-
-## 라이선스
-
-ISC
+[개발 지침](AGENTS.md) · [로드맵](docs/ROADMAP.md) · [입력 계약](src/manifest.ts) · [DB 스키마](src/schema.ts)

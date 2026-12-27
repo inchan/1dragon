@@ -14,7 +14,8 @@ env:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 does not have a Chromium build for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
@@ -70,9 +71,9 @@ jobs:
           TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
           TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
 
-      - name: Install Playwright Browsers (PR only)
+      - name: Install Playwright Chromium (PR only)
         if: github.event_name == 'pull_request'
-        run: pnpm --filter @1dragon/web exec playwright install --with-deps
+        run: pnpm --filter @1dragon/web exec playwright install --with-deps chromium
 
       - name: E2E Tests (PR only)
         if: github.event_name == 'pull_request'

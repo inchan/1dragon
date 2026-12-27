@@ -14,6 +14,8 @@ import {
 } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
+export * from './catalog-schema'
+
 // ── Enums ────────────────────────────────────────────────────────────────────
 
 export const platformEnum = pgEnum('platform', ['TIKTOK', 'YOUTUBE_SHORTS', 'INSTAGRAM_REELS'])

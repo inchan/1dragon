@@ -17,3 +17,5 @@ export * from './notification'
 
 // User Domain
 export * from './user'
+
+export * from './catalog'

@@ -1,0 +1,34 @@
+import type { CatalogManifest } from '@1dragon/shared'
+
+export interface CatalogAsset {
+	sha256: string
+	key: string
+	mime: string
+	width: number
+	height: number
+	bytes: number
+}
+
+export interface CatalogPlacement {
+	/** Zero-based index in the immutable manifest, including failed reads. */
+	position: number
+	asset: CatalogAsset | null
+	error: string | null
+}
+
+export interface CatalogRecord {
+	manifest: CatalogManifest
+	placements: CatalogPlacement[]
+	status: 'COMPLETE' | 'PARTIAL'
+	digest: string
+}
+
+export interface CatalogRepository {
+	save(record: CatalogRecord): Promise<string>
+	get(snapshotId: string): Promise<CatalogRecord | null>
+}
+
+export interface AssetStore {
+	put(key: string, data: Buffer, mime: string): Promise<void>
+	read(key: string): Promise<Buffer>
+}

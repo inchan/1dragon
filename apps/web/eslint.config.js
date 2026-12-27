@@ -1,8 +1,8 @@
-import baseConfig from '@snapvid/eslint-config'
+import baseConfig from '@1dragon/eslint-config'
 
 /**
  * ESLint configuration for apps/web
- * Extends base FSD layer enforcement from @snapvid/eslint-config
+ * Extends base FSD layer enforcement from @1dragon/eslint-config
  */
 export default [
 	{

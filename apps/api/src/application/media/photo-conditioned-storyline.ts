@@ -151,16 +151,9 @@ function buildCandidateSchema(durationSeconds: number) {
 export function mapStorylineTypeToMessageSpine(
 	storylineType: PhotoConditionedStorylineType,
 ): FashionMessageSpineId {
-	switch (storylineType) {
-		case 'DETAIL_TO_SILHOUETTE_REVEAL':
-			return 'DETAIL_SILHOUETTE_DECISION'
-		case 'QUESTION_PROOF_PAYOFF':
-		case 'PROBLEM_SOLUTION_TRYON':
-		case 'THREE_OCCASION_LOOKBOOK':
-		case 'ROUTINE_TO_LOOK_PAYOFF':
-		default:
-			return 'QUESTION_PROOF_CHOICE'
-	}
+	return storylineType === 'DETAIL_TO_SILHOUETTE_REVEAL'
+		? 'DETAIL_SILHOUETTE_DECISION'
+		: 'QUESTION_PROOF_CHOICE'
 }
 
 function mapScenarioWrapperToDefaults(wrapper: PhotoScenarioWrapper): {
@@ -212,7 +205,6 @@ function mapScenarioWrapperToDefaults(wrapper: PhotoScenarioWrapper): {
 				momentFrame: 'PRE_EVENT',
 				proofGoal: 'SOCIAL_APPROPRIATENESS',
 			}
-		case 'GRWM_FOR_OCCASION':
 		default:
 			return {
 				placeFrame: 'HOME',

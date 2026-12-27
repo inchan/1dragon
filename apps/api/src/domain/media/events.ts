@@ -28,16 +28,16 @@ export class InvalidJobStatusTransitionError extends Error {
 	}
 }
 
-export class VideoJobStateMachine {
-	public static canTransition(from: JobStatus, to: JobStatus): boolean {
+export const VideoJobStateMachine = {
+	canTransition(from: JobStatus, to: JobStatus): boolean {
 		return ALLOWED_TRANSITIONS[from].includes(to)
-	}
+	},
 
-	public static assertTransition(from: JobStatus, to: JobStatus): void {
-		if (!this.canTransition(from, to)) {
+	assertTransition(from: JobStatus, to: JobStatus): void {
+		if (!VideoJobStateMachine.canTransition(from, to)) {
 			throw new InvalidJobStatusTransitionError(from, to)
 		}
-	}
+	},
 }
 
 export function createJobStatusChangedEvent(input: {

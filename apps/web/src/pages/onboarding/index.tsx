@@ -12,14 +12,10 @@ import {
 	Select,
 } from '@1dragon/ui'
 import { useMutation } from '@tanstack/react-query'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { type JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api'
-
-export const Route = createFileRoute('/onboarding/')({
-	component: OnboardingPage,
-})
 
 const SELLING_PLATFORMS = [
 	{ value: 'coupang', label: '쿠팡' },
@@ -63,7 +59,7 @@ interface FormErrors {
 	productCategory?: string
 }
 
-function OnboardingPage(): JSX.Element {
+export function OnboardingPage(): JSX.Element {
 	const { t } = useTranslation()
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState<Step>(1)

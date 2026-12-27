@@ -38,7 +38,6 @@ import {
 	Select,
 } from '@1dragon/ui'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
 import {
 	type ChangeEvent,
 	type DragEvent,
@@ -49,10 +48,6 @@ import {
 	useRef,
 	useState,
 } from 'react'
-
-export const Route = createFileRoute('/products/analyze/')({
-	component: ProductAnalyzePage,
-})
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -113,14 +108,7 @@ function resolveCategoryLabel(category: string | null | undefined): string {
 	return match?.label ?? '미지정'
 }
 
-function resolvePersonaCategory(input: {
-	readonly detectedCategory: ProductCategory
-	readonly overriddenCategory: '' | ProductCategory
-}): ProductCategory {
-	return input.overriddenCategory || input.detectedCategory
-}
-
-function ProductAnalyzePage(): JSX.Element {
+export function ProductAnalyzePage(): JSX.Element {
 	const queryClient = useQueryClient()
 	const personaCatalog = useMemo(() => buildPersonaCatalog(), [])
 
@@ -192,11 +180,7 @@ function ProductAnalyzePage(): JSX.Element {
 		},
 	})
 
-	const resolvedDetectedCategory = result?.category ?? ProductCategory.OTHER
-	const resolvedPersonaCategory = resolvePersonaCategory({
-		detectedCategory: resolvedDetectedCategory,
-		overriddenCategory: category,
-	})
+	const resolvedPersonaCategory = category || result?.category || ProductCategory.OTHER
 	const showPersonaSelector = Boolean(result) && isModelEligibleCategory(resolvedPersonaCategory)
 
 	const personaRecommendations = useMemo(() => {
@@ -209,7 +193,7 @@ function ProductAnalyzePage(): JSX.Element {
 			targetAudience: result?.targetAudience ?? '',
 			catalog: personaCatalog,
 		})
-	}, [showPersonaSelector, resolvedPersonaCategory, result?.targetAudience, personaCatalog])
+	}, [showPersonaSelector, resolvedPersonaCategory, result, personaCatalog])
 
 	const selectedPersonaOption = useMemo(
 		() => resolvePersonaSelection(personaCatalog, personaSelection),
@@ -217,14 +201,9 @@ function ProductAnalyzePage(): JSX.Element {
 	)
 
 	useEffect(() => {
-		if (!showPersonaSelector) {
-			setSkipModelPersona(false)
-			setCompositeImageUrl(null)
-			setCompositeErrorMessage('')
-			return
-		}
-
-		const defaultOption = personaRecommendations[0] ?? personaCatalog[0]
+		const defaultOption = showPersonaSelector
+			? (personaRecommendations[0] ?? personaCatalog[0])
+			: undefined
 		if (defaultOption) {
 			setPersonaSelection({
 				gender: defaultOption.gender,
@@ -237,7 +216,7 @@ function ProductAnalyzePage(): JSX.Element {
 		setSkipModelPersona(false)
 		setCompositeImageUrl(null)
 		setCompositeErrorMessage('')
-	}, [showPersonaSelector, result?.id, personaRecommendations, personaCatalog])
+	}, [showPersonaSelector, personaRecommendations, personaCatalog])
 
 	useEffect(() => {
 		if (!skipModelPersona) {
@@ -276,37 +255,12 @@ function ProductAnalyzePage(): JSX.Element {
 		return ''
 	}
 
-	function setImage(file: File | null): void {
-		if (previewUrl) {
-			URL.revokeObjectURL(previewUrl)
-		}
-
-		if (!file) {
-			setSelectedFile(null)
-			setPreviewUrl('')
-			return
-		}
-
-		setSelectedFile(file)
-		setPreviewUrl(URL.createObjectURL(file))
-	}
-
 	function handleFileSelect(file: File | null): void {
-		if (!file) {
-			setErrorMessage('')
-			setImage(null)
-			return
-		}
-
-		const error = validateFile(file)
-		if (error) {
-			setErrorMessage(error)
-			setImage(null)
-			return
-		}
-
-		setErrorMessage('')
-		setImage(file)
+		const error = file ? validateFile(file) : ''
+		const selection = error ? null : file
+		setErrorMessage(error)
+		setSelectedFile(selection)
+		setPreviewUrl(selection ? URL.createObjectURL(selection) : '')
 	}
 
 	function onDragOver(event: DragEvent<HTMLDivElement>): void {
@@ -379,6 +333,7 @@ function ProductAnalyzePage(): JSX.Element {
 
 	function handleSelectCopyVariant(variantId: string): void {
 		const selected = selectCopyVariantById(copyVariants, variantId)
+		if (!selected) return
 		setSelectedCopyVariantId(selected.id)
 		setEditableCopy({
 			hookCopy: selected.hookCopy,

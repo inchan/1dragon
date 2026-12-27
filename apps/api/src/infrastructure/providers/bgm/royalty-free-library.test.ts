@@ -1,5 +1,5 @@
 import { PlanTier } from '@1dragon/shared'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { RoyaltyFreeBgmLibrary } from './royalty-free-library.js'
 
 describe('RoyaltyFreeBgmLibrary', () => {
@@ -22,6 +22,7 @@ describe('RoyaltyFreeBgmLibrary', () => {
 
 		expect(selected.tier).toBe(PlanTier.FREE)
 		expect(selected.source).toBe('LIBRARY')
+		expect(selected.id).toBe('free_bgm_1')
 	})
 
 	it('tracks have valid SoundHelix CDN URLs', () => {
@@ -35,20 +36,16 @@ describe('RoyaltyFreeBgmLibrary', () => {
 		}
 	})
 
-	it('BGM_CDN_BASE_URL env var overrides CDN base URL', () => {
-		const original = process.env['BGM_CDN_BASE_URL']
-		process.env['BGM_CDN_BASE_URL'] = 'https://my-cdn.example.com/bgm'
-
+	it('uses the configured CDN for generated track URLs', async () => {
+		vi.stubEnv('BGM_CDN_BASE_URL', 'https://my-cdn.example.com/bgm')
+		vi.resetModules()
 		try {
-			// 환경 변수는 모듈 로드 시점에 평가되므로, 직접 URL 생성 함수를 테스트
-			const baseUrl = process.env['BGM_CDN_BASE_URL']
-			expect(baseUrl).toBe('https://my-cdn.example.com/bgm')
+			const { RoyaltyFreeBgmLibrary: Library } = await import('./royalty-free-library.js')
+			const [track] = new Library().listByTier(PlanTier.FREE)
+			expect(track?.url).toBe('https://my-cdn.example.com/bgm/SoundHelix-Song-1.mp3')
 		} finally {
-			if (original === undefined) {
-				delete process.env['BGM_CDN_BASE_URL']
-			} else {
-				process.env['BGM_CDN_BASE_URL'] = original
-			}
+			vi.unstubAllEnvs()
+			vi.resetModules()
 		}
 	})
 

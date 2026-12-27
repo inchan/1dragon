@@ -1,12 +1,7 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@1dragon/ui'
-import { createFileRoute } from '@tanstack/react-router'
 import type { JSX } from 'react'
 
-export const Route = createFileRoute('/settings/')({
-	component: SettingsIndexPage,
-})
-
-function SettingsIndexPage(): JSX.Element {
+export function SettingsIndexPage(): JSX.Element {
 	return (
 		<div className="mx-auto max-w-4xl px-4 py-8">
 			<Card>

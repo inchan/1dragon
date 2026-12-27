@@ -28,15 +28,15 @@ function buildUserPrompt(input: CopyGenerationInput): string {
 		`스타일: ${input.style}`,
 		`플랫폼: ${input.platform} (${tone})`,
 		'',
-		`다음 형식으로 3가지 카피 세트를 JSON 배열로 작성하세요:`,
-		`[`,
-		`  {`,
-		`    "hookCopy": "Hook 문구 (1~2문장, 0~3초, 시선을 사로잡는 문장)",`,
-		`    "bodyCopy": "본문 (2~3문장, 상품 가치와 사용 맥락 설명)",`,
-		`    "ctaCopy": "CTA (짧은 행동 유도 문구)",`,
-		`    "hashtags": ["#태그1", "#태그2", "#태그3", "#태그4", "#태그5"]`,
-		`  }`,
-		`]`,
+		'다음 형식으로 3가지 카피 세트를 JSON 배열로 작성하세요:',
+		'[',
+		'  {',
+		'    "hookCopy": "Hook 문구 (1~2문장, 0~3초, 시선을 사로잡는 문장)",',
+		'    "bodyCopy": "본문 (2~3문장, 상품 가치와 사용 맥락 설명)",',
+		'    "ctaCopy": "CTA (짧은 행동 유도 문구)",',
+		'    "hashtags": ["#태그1", "#태그2", "#태그3", "#태그4", "#태그5"]',
+		'  }',
+		']',
 	].join('\n')
 }
 
@@ -83,8 +83,8 @@ function fallbackVariant(input: CopyGenerationInput, index: number): CopyVariant
 	]
 	const bodies = [
 		`${keywords} 특징을 살려 자연스럽게 어울립니다. 매일 입고 싶은 퀄리티.`,
-		`짧은 숏폼에서도 바로 전달되는 핵심 포인트. 한 번 써보면 알아요.`,
-		`상품의 핵심 장점을 중심으로, 구매 전환까지 연결되는 구성.`,
+		'짧은 숏폼에서도 바로 전달되는 핵심 포인트. 한 번 써보면 알아요.',
+		'상품의 핵심 장점을 중심으로, 구매 전환까지 연결되는 구성.',
 	]
 
 	return {

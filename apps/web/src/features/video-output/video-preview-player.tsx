@@ -1,6 +1,6 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@1dragon/ui'
-import { type JSX, useMemo, useRef, useState } from 'react'
-import { resolvePlatformLabel, resolveSafeZone } from './model'
+import { type JSX, useRef, useState } from 'react'
+import { resolvePlatformLabel, resolveSafeZone, selectVideoVariant } from './model'
 import type { VideoPlatform, VideoVariantItem } from './types'
 
 type VideoPreviewPlayerProps = {
@@ -23,25 +23,12 @@ export function VideoPreviewPlayer(props: VideoPreviewPlayerProps): JSX.Element 
 	const videoRef = useRef<HTMLVideoElement | null>(null)
 	const [loadFailed, setLoadFailed] = useState(false)
 
-	const selectedVariant = useMemo(
-		() =>
-			props.variants.find((variant) => variant.platform === props.selectedPlatform) ??
-			props.variants[0],
-		[props.selectedPlatform, props.variants],
-	)
+	const selectedVariant = selectVideoVariant(props.variants, props.selectedPlatform)
 	const safeZone = resolveSafeZone(props.overlayPlatform)
 
 	function enterFullScreen(): void {
 		videoRef.current?.requestFullscreen?.().catch(() => {
 			// 브라우저 정책에 따라 fullscreen 진입이 제한될 수 있다.
-		})
-	}
-
-	function reloadVideo(): void {
-		setLoadFailed(false)
-		videoRef.current?.load()
-		videoRef.current?.play().catch(() => {
-			// autoplay 정책에 의해 차단될 수 있다.
 		})
 	}
 
@@ -77,7 +64,11 @@ export function VideoPreviewPlayer(props: VideoPreviewPlayerProps): JSX.Element 
 							) : (
 								<p>프리뷰를 불러오지 못했습니다.</p>
 							)}
-							<Button type="button" onClick={reloadVideo} className="absolute bottom-6">
+							<Button
+								type="button"
+								onClick={() => setLoadFailed(false)}
+								className="absolute bottom-6"
+							>
 								다시 로드
 							</Button>
 						</div>
@@ -88,6 +79,7 @@ export function VideoPreviewPlayer(props: VideoPreviewPlayerProps): JSX.Element 
 								className="h-[560px] w-full object-cover"
 								src={selectedVariant?.videoUrl}
 								autoPlay
+								muted
 								playsInline
 								controls
 								onError={() => setLoadFailed(true)}

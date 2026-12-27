@@ -6,10 +6,10 @@ import type {
 import { redisConnection } from '@/infrastructure/queue/bullmq.config.js'
 import type { RedisSocialTokenRepository } from '@/infrastructure/social/redis-social-token.repository.js'
 import { config } from '@/shared/config.js'
+import { UNAUTHORIZED_RESPONSE } from '@/shared/error-utils.js'
 import { ErrorCode } from '@1dragon/shared'
 import { Hono } from 'hono'
 import {
-	UNAUTHORIZED_RESPONSE,
 	connectPayloadSchema,
 	mapFieldErrors,
 	parseJsonBody,

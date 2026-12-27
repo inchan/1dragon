@@ -17,14 +17,13 @@ import {
 	addJob,
 } from '@/infrastructure/queue/bullmq.config.js'
 import { config } from '@/shared/config.js'
-import { safeErrorMessage } from '@/shared/error-utils.js'
+import { UNAUTHORIZED_RESPONSE, safeErrorMessage } from '@/shared/error-utils.js'
 import { ErrorCode, PlanTier, resolveAgenticExecutionPlan } from '@1dragon/shared'
 import { and, count, desc, eq, gte } from 'drizzle-orm'
 import { Hono } from 'hono'
 import {
 	CREATE_JOB_DEFAULT_DURATION,
 	type JobStatusEvent,
-	UNAUTHORIZED_RESPONSE,
 	buildDeterministicJobId,
 	createJobRequestSchema,
 	jobCanRetry,

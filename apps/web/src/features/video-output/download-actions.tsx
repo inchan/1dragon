@@ -4,16 +4,16 @@ import { formatVideoFileName, resolvePlatformLabel } from './model'
 import type { VideoVariantItem } from './types'
 
 type DownloadActionsProps = {
-	readonly productName: string
+	readonly productName?: string
 	readonly selectedVariant: VideoVariantItem
 	readonly variants: ReadonlyArray<VideoVariantItem>
 	readonly canDownloadAll: boolean
 }
 
-function triggerDownload(url: string, fileName: string): void {
+export function downloadVideo(variant: VideoVariantItem, productName?: string, date?: Date): void {
 	const anchor = document.createElement('a')
-	anchor.href = url
-	anchor.download = fileName
+	anchor.href = variant.videoUrl
+	anchor.download = formatVideoFileName(productName, variant.platform, date)
 	anchor.rel = 'noopener'
 	document.body.append(anchor)
 	anchor.click()
@@ -21,17 +21,10 @@ function triggerDownload(url: string, fileName: string): void {
 }
 
 export function DownloadActions(props: DownloadActionsProps): JSX.Element {
-	function downloadSelected(): void {
-		triggerDownload(
-			props.selectedVariant.videoUrl,
-			formatVideoFileName(props.productName, props.selectedVariant.platform),
-		)
-	}
-
 	function downloadAll(): void {
 		props.variants.forEach((variant, index) => {
 			window.setTimeout(() => {
-				triggerDownload(variant.videoUrl, formatVideoFileName(props.productName, variant.platform))
+				downloadVideo(variant, props.productName)
 			}, index * 120)
 		})
 	}
@@ -47,7 +40,10 @@ export function DownloadActions(props: DownloadActionsProps): JSX.Element {
 					현재 선택: {resolvePlatformLabel(props.selectedVariant.platform)}
 				</div>
 				<div className="flex flex-wrap gap-2">
-					<Button type="button" onClick={downloadSelected}>
+					<Button
+						type="button"
+						onClick={() => downloadVideo(props.selectedVariant, props.productName)}
+					>
 						MP4 다운로드
 					</Button>
 					<Button

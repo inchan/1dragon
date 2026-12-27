@@ -1,4 +1,4 @@
-import type { CatalogRecord, CatalogRepository } from '@/domain/catalog/ports.js'
+import type { CatalogAsset, CatalogRecord, CatalogRepository } from '@/domain/catalog/ports.js'
 import { and, asc, eq } from 'drizzle-orm'
 import {
 	catalogAssets,
@@ -16,11 +16,13 @@ async function savePlacements(
 	snapshotId: string,
 	placements: CatalogRecord['placements'],
 ): Promise<void> {
-	// Use the same lock order across imports that share multiple image files.
-	const assets = placements
-		.flatMap(({ asset }) => (asset ? [asset] : []))
-		.sort((left, right) => left.sha256.localeCompare(right.sha256))
-	if (assets.length) {
+	const unique = new Map<string, CatalogAsset>()
+	for (const { asset } of placements) {
+		if (asset) unique.set(asset.sha256, asset)
+	}
+	if (unique.size) {
+		// Use the same lock order across imports that share multiple image files.
+		const assets = [...unique.values()].sort((a, b) => a.sha256.localeCompare(b.sha256))
 		await tx
 			.insert(catalogAssets)
 			.values(assets)

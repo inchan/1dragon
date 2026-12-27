@@ -12,7 +12,7 @@ type JobStreamPayload = {
 	metadata?: Record<string, unknown>
 }
 
-type JobStreamMessage = {
+export type JobStreamMessage = {
 	type: 'JOB_STATUS_CHANGED' | 'message'
 	payload: JobStreamPayload
 }
@@ -73,36 +73,19 @@ const parseJobStreamMessage = (rawData: string): JobStreamMessage | null => {
 			return null
 		}
 
-		const progressValue = typeof rawProgress === 'number' ? rawProgress : Number(rawProgress)
-
-		const retryCount =
-			typeof payloadCandidate.retryCount === 'number'
-				? Math.max(0, Math.round(payloadCandidate.retryCount))
-				: Number.isFinite(Number(payloadCandidate.retryCount))
-					? Math.max(0, Math.round(Number(payloadCandidate.retryCount)))
-					: 0
-
-		const canRetry =
-			typeof payloadCandidate.canRetry === 'boolean'
-				? payloadCandidate.canRetry
-				: payloadCandidate.canRetry === 'true'
-
-		const errorMessage: string | null =
-			payloadCandidate.errorMessage === null
-				? null
-				: typeof payloadCandidate.errorMessage === 'string'
-					? payloadCandidate.errorMessage
-					: null
+		const progressValue = Number(rawProgress)
+		const retries = Number(payloadCandidate.retryCount)
 
 		return {
 			type: 'JOB_STATUS_CHANGED',
 			payload: {
-				jobId: payloadCandidate.jobId as string,
+				jobId: payloadCandidate.jobId,
 				newStatus: rawStatus,
 				progress: Number.isFinite(progressValue) ? clampPercent(progressValue) : 0,
-				errorMessage,
-				retryCount,
-				canRetry,
+				errorMessage:
+					typeof payloadCandidate.errorMessage === 'string' ? payloadCandidate.errorMessage : null,
+				retryCount: Number.isFinite(retries) ? Math.max(0, Math.round(retries)) : 0,
+				canRetry: payloadCandidate.canRetry === true || payloadCandidate.canRetry === 'true',
 				timestamp:
 					typeof payloadCandidate.timestamp === 'string'
 						? payloadCandidate.timestamp
@@ -115,59 +98,23 @@ const parseJobStreamMessage = (rawData: string): JobStreamMessage | null => {
 	}
 }
 
-function applyJobMessageToQueryCache(
-	queryClient: QueryClient,
-	jobId: string,
-	message: Pick<
-		JobStreamPayload,
-		'newStatus' | 'progress' | 'errorMessage' | 'retryCount' | 'canRetry'
-	>,
-): void {
+function applyJobMessageToQueryCache(queryClient: QueryClient, message: JobStreamPayload): void {
+	const { jobId, newStatus, progress, errorMessage, retryCount, canRetry } = message
+	const update = {
+		status: newStatus,
+		progress,
+		errorMessage: errorMessage ?? null,
+		retryCount: retryCount ?? 0,
+		canRetry: canRetry ?? false,
+		updatedAt: new Date().toISOString(),
+	}
+
 	queryClient.setQueryData(['media-job', jobId], (previous: unknown) => {
-		if (!previous || typeof previous !== 'object') {
-			return {
-				job: {
-					jobId,
-					status: message.newStatus,
-					progress: message.progress,
-					errorMessage: message.errorMessage ?? null,
-					retryCount: message.retryCount ?? 0,
-					canRetry: message.canRetry ?? false,
-					updatedAt: new Date().toISOString(),
-				},
-			}
-		}
+		const record = toRecord(previous)
+		if (!record) return { job: { jobId, ...update } }
 
-		const previousRecord = previous as Record<string, unknown>
-		if (
-			!('job' in previousRecord) ||
-			typeof previousRecord.job !== 'object' ||
-			previousRecord.job === null
-		) {
-			return {
-				...previousRecord,
-				status: message.newStatus,
-				progress: message.progress,
-				errorMessage: message.errorMessage ?? null,
-				retryCount: message.retryCount ?? 0,
-				canRetry: message.canRetry ?? false,
-				updatedAt: new Date().toISOString(),
-			}
-		}
-
-		const previousJob = previousRecord.job as Record<string, unknown>
-		return {
-			...previousRecord,
-			job: {
-				...previousJob,
-				status: message.newStatus,
-				progress: message.progress,
-				errorMessage: message.errorMessage ?? null,
-				retryCount: message.retryCount ?? previousJob.retryCount,
-				canRetry: message.canRetry ?? previousJob.canRetry ?? false,
-				updatedAt: new Date().toISOString(),
-			},
-		}
+		const job = toRecord(record.job)
+		return job ? { ...record, job: { ...job, ...update } } : { ...record, ...update }
 	})
 }
 
@@ -185,13 +132,7 @@ export function useJobStream({ jobId, enabled = true, onUpdate }: UseJobStreamOp
 				return
 			}
 
-			applyJobMessageToQueryCache(queryClient, jobId, {
-				newStatus: message.payload.newStatus,
-				progress: message.payload.progress,
-				errorMessage: message.payload.errorMessage ?? null,
-				retryCount: message.payload.retryCount ?? 0,
-				canRetry: message.payload.canRetry ?? false,
-			})
+			applyJobMessageToQueryCache(queryClient, message.payload)
 			onUpdate?.(message)
 		}
 
@@ -204,16 +145,7 @@ export function useJobStream({ jobId, enabled = true, onUpdate }: UseJobStreamOp
 				? clampPercent(Number(job.progress))
 				: 0
 
-			applyJobMessageToQueryCache(queryClient, jobId, {
-				newStatus: job.status,
-				progress,
-				errorMessage: job.errorMessage ?? null,
-				retryCount:
-					typeof job.retryCount === 'number' ? Math.max(0, Math.round(job.retryCount)) : 0,
-				canRetry: job.canRetry ?? false,
-			})
-
-			onUpdate?.({
+			handleMessage({
 				type: 'JOB_STATUS_CHANGED',
 				payload: {
 					jobId,
@@ -256,22 +188,13 @@ export function useJobStream({ jobId, enabled = true, onUpdate }: UseJobStreamOp
 			withCredentials: true,
 		})
 
-		eventSource.onmessage = (event) => {
+		const receiveMessage = (event: MessageEvent<string>): void => {
 			const message = parseJobStreamMessage(event.data)
-			if (!message) {
-				return
-			}
-			handleMessage(message)
+			if (message) handleMessage(message)
 		}
 
-		// SSE broker uses 'event: JOB_STATUS_CHANGED' which requires addEventListener
-		eventSource.addEventListener('JOB_STATUS_CHANGED', (event: MessageEvent<string>) => {
-			const message = parseJobStreamMessage(event.data)
-			if (!message) {
-				return
-			}
-			handleMessage(message)
-		})
+		eventSource.onmessage = receiveMessage
+		eventSource.addEventListener('JOB_STATUS_CHANGED', receiveMessage)
 
 		eventSource.onerror = () => {
 			eventSource.close()

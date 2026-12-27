@@ -1,3 +1,4 @@
+import { createSign } from 'node:crypto'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { betterAuth } from 'better-auth'
 import { config } from '../../shared/config.js'
@@ -51,9 +52,8 @@ function generateAppleClientSecret(): string {
 	const signingInput = `${encodedHeader}.${encodedPayload}`
 
 	// 서명 생성 (ES256)
-	const crypto = require('crypto')
 	const privateKey = APPLE_PRIVATE_KEY.replace(/\\n/g, '\n')
-	const signer = crypto.createSign('SHA256')
+	const signer = createSign('SHA256')
 	signer.update(signingInput)
 	signer.end()
 	const signature = signer.sign(privateKey, 'base64')

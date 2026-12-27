@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { RedisSocialTokenRepository } from './redis-social-token.repository.js'
-import type { SocialTokenRepository } from './redis-social-token.repository.js'
+import {
+	RedisSocialTokenRepository,
+	type SocialTokenRepository,
+} from './redis-social-token.repository.js'
 
 // ioredis 인스턴스 mock
 function createRedisMock() {
@@ -17,8 +19,7 @@ describe('RedisSocialTokenRepository', () => {
 
 	beforeEach(() => {
 		redisMock = createRedisMock()
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		repo = new RedisSocialTokenRepository(redisMock as any)
+		repo = new RedisSocialTokenRepository(redisMock)
 	})
 
 	describe('get', () => {

@@ -10,11 +10,6 @@ export const MAX_RETRY_COUNT = 2
 export const CREATE_JOB_DEFAULT_DURATION = 15
 export const JOB_POLL_RETRY_INTERVAL_MS = 5_000
 
-export const UNAUTHORIZED_RESPONSE = {
-	success: false,
-	error: { code: 'UNAUTHORIZED', message: 'Authentication required' },
-} as const
-
 // ── Types ──────────────────────────────────────────────────────────────────────
 
 export type NotificationEventPayload = {
@@ -147,8 +142,6 @@ export function toJobStatusEvent(
 		return null
 	}
 
-	const previousStatus =
-		typeof payloadCandidate.previousStatus === 'string' ? payloadCandidate.previousStatus : 'QUEUED'
 	const newStatus =
 		typeof payloadCandidate.newStatus === 'string' ? payloadCandidate.newStatus : 'QUEUED'
 	const jobId = typeof payloadCandidate.jobId === 'string' ? payloadCandidate.jobId : fallback.jobId
@@ -475,9 +468,9 @@ export function buildDefaultImagenPromptTemplate(persona: {
 
 	return [
 		`A ${persona.bodyType.toLowerCase()} ${genderDesc} ${ageDesc} with ${styleDesc} style,`,
-		`wearing/holding {{product_name}},`,
-		`photorealistic portrait, natural lighting, 9:16 vertical format,`,
-		`product clearly visible and recognizable, professional quality,`,
-		`product: {{product_name}}, category: {{product_category}}, keywords: {{product_keywords}}`,
+		'wearing/holding {{product_name}},',
+		'photorealistic portrait, natural lighting, 9:16 vertical format,',
+		'product clearly visible and recognizable, professional quality,',
+		'product: {{product_name}}, category: {{product_category}}, keywords: {{product_keywords}}',
 	].join(' ')
 }

@@ -9,6 +9,7 @@ import { WebhookEventRepository } from '@/infrastructure/persistence/repositorie
 import { paymentTransactions, plans, subscriptions } from '@/infrastructure/persistence/schema.js'
 import { TossPaymentsClient } from '@/infrastructure/providers/payment/toss-payments.client.js'
 import { config } from '@/shared/config.js'
+import { UNAUTHORIZED_RESPONSE } from '@/shared/error-utils.js'
 import {
 	ErrorCode,
 	cancelSubscriptionRequestSchema,
@@ -20,10 +21,6 @@ import { Hono } from 'hono'
 
 const TOSS_SECRET = config.TOSSPAYMENTS_SECRET ?? ''
 const WEBHOOK_SECRET = config.TOSSPAYMENTS_WEBHOOK_SECRET ?? TOSS_SECRET
-const UNAUTHORIZED_RESPONSE = {
-	success: false,
-	error: { code: 'UNAUTHORIZED', message: 'Authentication required' },
-} as const
 
 function mapFieldErrors(errors: ReadonlyArray<{ path: Array<string | number>; message: string }>) {
 	return errors.map((error) => ({

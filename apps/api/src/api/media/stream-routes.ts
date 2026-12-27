@@ -1,6 +1,7 @@
 import type { VideoJobRepositoryImpl } from '@/infrastructure/persistence/repositories/video-job.repository.js'
+import { UNAUTHORIZED_RESPONSE } from '@/shared/error-utils.js'
 import { Hono } from 'hono'
-import { UNAUTHORIZED_RESPONSE, createJobEventStream } from './helpers.js'
+import { createJobEventStream } from './helpers.js'
 
 export function createStreamSubRouter(deps: {
 	jobRepository: VideoJobRepositoryImpl

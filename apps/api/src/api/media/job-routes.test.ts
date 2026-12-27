@@ -329,8 +329,8 @@ describe('createJobSubRouter', () => {
 			progress: 100,
 		})
 		expect(body.data.events).toHaveLength(2)
-		expect(body.data.events[0]!.payload.newStatus).toBe('ANALYZING')
-		expect(body.data.events[1]!.payload.newStatus).toBe('SUCCEEDED')
+		expect(body.data.events[0]?.payload.newStatus).toBe('ANALYZING')
+		expect(body.data.events[1]?.payload.newStatus).toBe('SUCCEEDED')
 		expect(body.data.variants).toEqual([
 			expect.objectContaining({
 				id: '33333333-3333-4333-8333-333333333333',

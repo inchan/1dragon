@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto'
 import type {
 	ConceptCandidate,
 	CreativeContext,
-	ReviewArtifact,
 	ShotCard,
 	StoryBrief,
 	StoryConceptFamily,
@@ -250,7 +249,6 @@ function createCandidate(
 				rationale: ['범용 카테고리에 적합', '기능과 감정의 균형'],
 				score: 0.85,
 			}
-		case 'PROBLEM_SOLUTION':
 		default:
 			return {
 				id: `${family.toLowerCase()}-${index + 1}`,
@@ -289,7 +287,11 @@ function selectConceptCandidate(
 	const available = candidates.filter((candidate) => !recentFamilies.has(candidate.family))
 	const pool = available.length > 0 ? available : candidates
 	const index = hashIndex(`${input.jobId}:${input.inputImageUrl}:${input.copy.hook}`, pool.length)
-	return pool[index] ?? candidates[0]!
+	const selected = pool[index]
+	if (!selected) {
+		throw new Error('No concept candidates available')
+	}
+	return selected
 }
 
 function buildShotCards(input: {

@@ -119,10 +119,10 @@ describe('PromptBuilder', () => {
 		expect(output.debug?.selectedConceptFamily).toBe(planning.selectedConcept.family)
 		expect(output.debug?.shotMappings).toHaveLength(3)
 		expect(output.debug?.shotMappings[0]?.providerSegments.runway).toContain(
-			planning.shotCards[0]!.sceneIntent,
+			planning.shotCards[0]?.sceneIntent,
 		)
 		expect(output.debug?.shotMappings[1]?.providerSegments.geminiVeo).toContain(
-			planning.shotCards[1]!.proofTarget,
+			planning.shotCards[1]?.proofTarget,
 		)
 	})
 })

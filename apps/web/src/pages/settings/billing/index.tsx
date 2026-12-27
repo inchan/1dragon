@@ -11,14 +11,9 @@ import {
 	Input,
 	Label,
 } from '@1dragon/ui'
-import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
-export const Route = createFileRoute('/settings/billing/')({
-	component: BillingSettingsPage,
-})
-
-function BillingSettingsPage(): React.JSX.Element {
+export function BillingSettingsPage(): React.JSX.Element {
 	const { data: subscription, isLoading } = useSubscription()
 	const { data: quota } = useQuota()
 	const cancelSubscription = useCancelSubscription()

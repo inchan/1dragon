@@ -1,11 +1,5 @@
 import type { Platform, StylePreset } from '@1dragon/shared'
-import type {
-	ConceptCandidate,
-	PromptCompilationDebug,
-	ShotCard,
-	StoryBrief,
-	StoryConceptFamily,
-} from './planning.js'
+import type { ConceptCandidate, PromptCompilationDebug, ShotCard, StoryBrief } from './planning.js'
 
 export interface I2VGenerateInput {
 	readonly provider: 'RUNWAY' | 'HAILUO' | 'GEMINI_VEO' | 'MINIMAX'

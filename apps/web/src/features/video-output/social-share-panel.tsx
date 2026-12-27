@@ -10,30 +10,19 @@ import {
 	Label,
 } from '@1dragon/ui'
 import { type JSX, useState } from 'react'
-import { formatVideoFileName } from './model'
+import { downloadVideo } from './download-actions'
 import type { VideoPlatform } from './types'
 
 type SocialSharePanelProps = {
 	readonly selectedVariantUrl: string
 	readonly selectedPlatform: VideoPlatform
-	readonly productName: string
 }
 
 type SocialTarget = 'tiktok' | 'instagram'
 
-function downloadFallback(url: string, productName: string, platform: VideoPlatform): void {
-	const anchor = document.createElement('a')
-	anchor.href = url
-	anchor.download = formatVideoFileName(productName, platform)
-	anchor.rel = 'noopener'
-	document.body.append(anchor)
-	anchor.click()
-	anchor.remove()
-}
-
 export function SocialSharePanel(props: SocialSharePanelProps): JSX.Element {
 	const [caption, setCaption] = useState('신상품 영상이 준비되었습니다.')
-	const [hashtags, setHashtags] = useState('#스냅비드 #숏폼 #마케팅')
+	const [hashtags, setHashtags] = useState('#1Dragon #숏폼 #마케팅')
 	const [connected, setConnected] = useState<{ tiktok: boolean; instagram: boolean }>({
 		tiktok: false,
 		instagram: false,
@@ -154,7 +143,7 @@ export function SocialSharePanel(props: SocialSharePanelProps): JSX.Element {
 							type="button"
 							variant="outline"
 							onClick={() =>
-								downloadFallback(fallbackUrl, props.productName, props.selectedPlatform)
+								downloadVideo({ videoUrl: fallbackUrl, platform: props.selectedPlatform })
 							}
 						>
 							대체 다운로드

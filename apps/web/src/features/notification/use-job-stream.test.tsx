@@ -40,7 +40,8 @@ describe('useJobStream', () => {
 	beforeEach(() => {
 		MockEventSource.instances = []
 		vi.useFakeTimers()
-		vi.stubGlobal('EventSource', MockEventSource as unknown as typeof EventSource)
+		vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+		vi.stubGlobal('EventSource', MockEventSource)
 	})
 
 	afterEach(() => {
@@ -88,6 +89,24 @@ describe('useJobStream', () => {
 		expect((queryClient.getQueryData(['media-job', 'job_1']) as { status: string }).status).toBe(
 			'GENERATING',
 		)
+
+		const cacheKey = ['media-job', 'job_1']
+		queryClient.setQueryData(cacheKey, { job: { id: 'job_1', status: 'GENERATING' } })
+		act(() => {
+			source?.dispatchCustomEvent(
+				'JOB_STATUS_CHANGED',
+				new MessageEvent('JOB_STATUS_CHANGED', {
+					data: JSON.stringify({
+						eventType: 'JOB_STATUS_CHANGED',
+						payload: { jobId: 'job_1', newStatus: 'RENDERING', metadata: { progress: 82 } },
+					}),
+				}),
+			)
+		})
+		expect(queryClient.getQueryData(cacheKey)).toMatchObject({
+			job: { id: 'job_1', status: 'RENDERING', progress: 82 },
+		})
+		queryClient.setQueryData(cacheKey, { status: 'RENDERING' })
 
 		act(() => {
 			source?.onerror?.(new Event('error'))

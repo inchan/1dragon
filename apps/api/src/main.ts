@@ -10,15 +10,14 @@ import { createMediaRouter } from './api/media/routes.js'
 import { createPaymentsRouter } from './api/payments/routes.js'
 import { createProductsRouter } from './api/products/routes.js'
 import { createUsersRouter } from './api/users/routes.js'
-import { authMiddleware, setupAuthRoutes } from './infrastructure/auth/index.js'
+import { setupAuthRoutes } from './infrastructure/auth/hono-handler.js'
 import { logger, requestLoggerMiddleware } from './infrastructure/logging/index.js'
 import {
 	closeOutboxDispatcher,
 	initializeOutboxDispatcher,
 } from './infrastructure/notification/outbox-dispatcher.js'
 import { closeConnection, testConnection } from './infrastructure/persistence/db.js'
-import { redisConnection } from './infrastructure/queue/bullmq.config.js'
-import { closeQueues } from './infrastructure/queue/bullmq.config.js'
+import { closeQueues, redisConnection } from './infrastructure/queue/bullmq.config.js'
 import { createMediaAnalyzeWorker } from './infrastructure/queue/workers/media-analyze.worker.js'
 import { createMediaComposeWorker } from './infrastructure/queue/workers/media-compose.worker.js'
 import { createMediaGenerateWorker } from './infrastructure/queue/workers/media-generate.worker.js'
@@ -83,10 +82,7 @@ setupAuthRoutes(app)
 // Payment webhook routes must be public (provider callbacks)
 app.route('/api/v1/payments', createPaymentsRouter())
 
-// Global auth middleware - sets user/session in context
-app.use('*', authMiddleware)
-
-// API Routes
+// Each router applies requireAuth to its protected endpoints.
 app.route('/api/v1/users', createUsersRouter())
 app.route('/api/v1/media', createMediaRouter())
 app.route('/api/v1/products', createProductsRouter())

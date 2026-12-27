@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 import {
 	type GeminiGenerateContentResponse,
 	type PhotoConditionedStorylineResponse,
@@ -211,7 +211,9 @@ describe('photo-conditioned storyline result helpers', () => {
 	})
 
 	it('derives full-flow shortform fields from the selected candidate', () => {
-		const derived = buildDerivedShortformFromPhotoStorylineCandidate(responseFixture.candidates[0]!)
+		const [candidate] = responseFixture.candidates
+		assert.isDefined(candidate)
+		const derived = buildDerivedShortformFromPhotoStorylineCandidate(candidate)
 
 		expect(derived).toMatchObject({
 			messageSpineId: 'DETAIL_SILHOUETTE_DECISION',

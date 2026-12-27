@@ -17,13 +17,14 @@ import {
 	recommendPersonaOptions,
 	resolvePersonaSelection,
 } from '@/features/model-persona'
-import { useJobStream } from '@/features/notification/use-job-stream'
+import { type JobStreamMessage, useJobStream } from '@/features/notification/use-job-stream'
 import {
 	DownloadActions,
 	RegenerationPanel,
 	type VideoPlatform,
 	VideoPreviewPlayer,
 	type VideoVariantItem,
+	selectVideoVariant,
 } from '@/features/video-output'
 import { api } from '@/lib/api'
 import {
@@ -168,19 +169,7 @@ export function VideoCreatorWizard(): JSX.Element {
 	}, [])
 
 	const onJobStreamUpdate = useCallback(
-		(message: {
-			type: 'JOB_STATUS_CHANGED' | 'message'
-			payload: {
-				jobId: string
-				newStatus: string
-				progress: number
-				canRetry?: boolean
-				errorMessage?: string | null
-				timestamp: string
-				retryCount?: number
-				metadata?: Record<string, unknown>
-			}
-		}) => {
+		(message: JobStreamMessage) => {
 			if (message.payload.jobId !== state.generation.jobId) {
 				return
 			}
@@ -212,10 +201,6 @@ export function VideoCreatorWizard(): JSX.Element {
 		[state.generation.jobId, fetchAndSetVariants],
 	)
 
-	useEffect(() => {
-		recentConceptFamiliesRef.current = []
-	}, [state.file.previewUrl])
-
 	useJobStream({
 		jobId: state.generation.jobId,
 		enabled: state.step === 'GENERATE' && Boolean(state.generation.jobId),
@@ -240,13 +225,7 @@ export function VideoCreatorWizard(): JSX.Element {
 		() => resolvePersonaSelection(personaCatalog, state.persona.selection),
 		[personaCatalog, state.persona.selection],
 	)
-	const selectedVariant = useMemo(
-		() =>
-			state.preview.variants.find(
-				(variant) => variant.platform === state.preview.selectedPlatform,
-			) ?? state.preview.variants[0],
-		[state.preview.selectedPlatform, state.preview.variants],
-	)
+	const selectedVariant = selectVideoVariant(state.preview.variants, state.preview.selectedPlatform)
 	const activeAgenticPlan = useMemo(
 		() =>
 			resolveAgenticExecutionPlan({
@@ -280,10 +259,7 @@ export function VideoCreatorWizard(): JSX.Element {
 	}, [state.file.previewUrl])
 
 	function onPickFile(file: File | null): void {
-		if (state.file.previewUrl) {
-			URL.revokeObjectURL(state.file.previewUrl)
-		}
-
+		recentConceptFamiliesRef.current = []
 		dispatch({
 			type: 'PICK_FILE',
 			file,
@@ -325,6 +301,7 @@ export function VideoCreatorWizard(): JSX.Element {
 
 	function onSelectCopyVariant(variantId: string): void {
 		const selected = selectCopyVariantById(state.style.copyVariants, variantId)
+		if (!selected) return
 		dispatch({
 			type: 'SELECT_COPY_VARIANT',
 			variantId: selected.id,
@@ -795,7 +772,7 @@ export function VideoCreatorWizard(): JSX.Element {
 						onToggleSafeZone={() => dispatch({ type: 'TOGGLE_SAFE_ZONE' })}
 					/>
 					<DownloadActions
-						productName={state.file.productName || 'snapvid_product'}
+						productName={state.file.productName}
 						selectedVariant={selectedVariant}
 						variants={state.preview.variants}
 						canDownloadAll

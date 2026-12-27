@@ -19,8 +19,8 @@ export class BudgetExceededError extends Error {
 	}
 }
 
-export class QuotaPolicy {
-	public static assertQuota(input: QuotaCheckInput): void {
+export const QuotaPolicy = {
+	assertQuota(input: QuotaCheckInput): void {
 		const creditsToConsume = input.creditsToConsume ?? 1
 
 		if (input.remainingCredits < creditsToConsume) {
@@ -30,15 +30,15 @@ export class QuotaPolicy {
 		if (input.estimatedCostUsd > input.remainingBudgetUsd) {
 			throw new BudgetExceededError()
 		}
-	}
+	},
 
-	public static consumeCredits(remainingCredits: number, amount = 1): number {
+	consumeCredits(remainingCredits: number, amount = 1): number {
 		if (amount < 0) {
 			throw new RangeError('credit amount must be non-negative')
 		}
 
 		return Math.max(0, remainingCredits - amount)
-	}
+	},
 }
 
 type WatermarkBonusInput = {
@@ -48,31 +48,19 @@ type WatermarkBonusInput = {
 	maxMonthlyBonus?: number
 }
 
-export class WatermarkIncentivePolicy {
-	public static grantBonus(input: WatermarkBonusInput): {
+export const WatermarkIncentivePolicy = {
+	grantBonus(input: WatermarkBonusInput): {
 		granted: boolean
 		nextBonusCredits: number
 	} {
 		const maxMonthlyBonus = input.maxMonthlyBonus ?? 5
-		const isStarter = input.planTier === 'STARTER'
-
-		if (!isStarter || !input.includeWatermark) {
-			return {
-				granted: false,
-				nextBonusCredits: input.currentBonusCredits,
-			}
-		}
-
-		if (input.currentBonusCredits >= maxMonthlyBonus) {
-			return {
-				granted: false,
-				nextBonusCredits: input.currentBonusCredits,
-			}
-		}
-
+		const granted =
+			input.planTier === 'STARTER' &&
+			input.includeWatermark &&
+			input.currentBonusCredits < maxMonthlyBonus
 		return {
-			granted: true,
-			nextBonusCredits: input.currentBonusCredits + 1,
+			granted,
+			nextBonusCredits: granted ? input.currentBonusCredits + 1 : input.currentBonusCredits,
 		}
-	}
+	},
 }

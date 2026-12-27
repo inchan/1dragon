@@ -1,4 +1,4 @@
-import type { VideoPlatform } from './types'
+import type { VideoPlatform, VideoVariantItem } from './types'
 
 const PLATFORM_SUFFIX: Record<VideoPlatform, string> = {
 	tiktok: 'tiktok',
@@ -13,11 +13,11 @@ const SAFE_ZONE_MAP: Record<VideoPlatform, { top: number; bottom: number }> = {
 }
 
 export function formatVideoFileName(
-	productName: string,
+	productName: string | undefined,
 	platform: VideoPlatform,
 	date: Date = new Date(),
 ): string {
-	const safeProductName = productName.trim().replace(/\s+/g, '_') || 'product'
+	const safeProductName = productName?.trim().replace(/\s+/g, '_') || '1dragon_product'
 	const yyyy = String(date.getFullYear())
 	const mm = String(date.getMonth() + 1).padStart(2, '0')
 	const dd = String(date.getDate()).padStart(2, '0')
@@ -37,4 +37,11 @@ export function resolvePlatformLabel(platform: VideoPlatform): string {
 		return 'Instagram Reels'
 	}
 	return 'TikTok'
+}
+
+export function selectVideoVariant(
+	variants: readonly VideoVariantItem[],
+	platform: VideoPlatform,
+): VideoVariantItem | undefined {
+	return variants.find((variant) => variant.platform === platform) ?? variants[0]
 }

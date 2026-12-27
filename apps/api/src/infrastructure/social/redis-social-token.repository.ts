@@ -1,4 +1,8 @@
-import type ioRedis from 'ioredis'
+interface TokenStore {
+	get(key: string): Promise<string | null>
+	set(key: string, value: string, mode: 'EX', ttl: number): Promise<unknown>
+	del(key: string): Promise<number>
+}
 
 export type SocialPlatform = 'tiktok' | 'instagram'
 
@@ -15,11 +19,10 @@ function buildKey(platform: SocialPlatform, userId: string): string {
 }
 
 export class RedisSocialTokenRepository implements SocialTokenRepository {
-	constructor(private readonly redis: ioRedis) {}
+	constructor(private readonly redis: TokenStore) {}
 
 	async get(platform: SocialPlatform, userId: string): Promise<string | null> {
-		const value = await this.redis.get(buildKey(platform, userId))
-		return value
+		return this.redis.get(buildKey(platform, userId))
 	}
 
 	async set(

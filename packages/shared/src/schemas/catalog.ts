@@ -4,12 +4,14 @@ const identifier = z.string().trim().min(1).max(200)
 const won = z.number().int().nonnegative().safe()
 const sourceUrl = z
 	.string()
-	.url()
 	.max(4096)
 	.refine((value) => {
-		if (!URL.canParse(value)) return false
-		const url = new URL(value)
-		return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
+		try {
+			const url = new URL(value)
+			return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
+		} catch {
+			return false
+		}
 	}, 'Expected an HTTP(S) source without credentials')
 
 const option = z
@@ -30,6 +32,10 @@ const image = z
 		rightsEvidence: z.string().trim().min(1).max(2048).optional(),
 	})
 	.strict()
+	.refine((entry) => entry.rights !== 'licensed' || entry.rightsEvidence, {
+		path: ['rightsEvidence'],
+		message: 'Missing license reference',
+	})
 
 // A seller describes the expected placements before any file is read.
 // Array order belongs to the listing, even for two copies of the same image.
@@ -68,13 +74,6 @@ export const catalogManifestSchema = z
 					code: 'custom',
 					path: ['images', index, 'optionId'],
 					message: 'Missing or unknown option',
-				})
-			}
-			if (entry.rights === 'licensed' && !entry.rightsEvidence) {
-				ctx.addIssue({
-					code: 'custom',
-					path: ['images', index, 'rightsEvidence'],
-					message: 'Missing license reference',
 				})
 			}
 		})

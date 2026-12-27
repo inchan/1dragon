@@ -18,7 +18,7 @@
 		"login_with_kakao": "카카오로 시작하기",
 		"login_with_google": "Google로 시작하기",
 		"login_with_apple": "Apple로 시작하기",
-		"terms_agreement": "로그인하면 SnapVid의 서비스 이용약관과 개인정보처리방침에 동의하게 됩니다."
+		"terms_agreement": "로그인하면 1Dragon의 서비스 이용약관과 개인정보처리방침에 동의하게 됩니다."
 	},
 	"nav": {
 		"home": "홈",
@@ -31,7 +31,7 @@
 			"title": "비즈니스 정보를 알려주세요",
 			"description": "상점이나 브랜드 이름을 입력해주세요.",
 			"businessNameLabel": "비즈니스 이름",
-			"businessNamePlaceholder": "예: 스냅비드 스토어"
+			"businessNamePlaceholder": "예: 1Dragon 스토어"
 		},
 		"step2": {
 			"title": "판매 플랫폼을 선택해주세요",

@@ -11,7 +11,7 @@ import { ClaudeVisionAdapter } from '@/infrastructure/providers/vision/claude.ad
 import { GeminiVisionAdapter } from '@/infrastructure/providers/vision/gemini.adapter.js'
 import { uploadImage } from '@/infrastructure/storage/s3-client.js'
 import { config } from '@/shared/config.js'
-import { safeErrorMessage } from '@/shared/error-utils.js'
+import { UNAUTHORIZED_RESPONSE, safeErrorMessage } from '@/shared/error-utils.js'
 import {
 	ErrorCode,
 	Mood,
@@ -151,16 +151,7 @@ export function createProductsRouter(): Hono {
 	app.post('/analyze', async (c) => {
 		const user = c.get('user')
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: ErrorCode.UNAUTHORIZED,
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const formData = await c.req.formData().catch(() => null)
@@ -341,16 +332,7 @@ export function createProductsRouter(): Hono {
 	app.get('/analyses', async (c) => {
 		const user = c.get('user')
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: ErrorCode.UNAUTHORIZED,
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const limit = toPositiveInt(c.req.query('limit'), 20, 1)
@@ -389,16 +371,7 @@ export function createProductsRouter(): Hono {
 	app.get('/analyses/:id', async (c) => {
 		const user = c.get('user')
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: ErrorCode.UNAUTHORIZED,
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const id = c.req.param('id')
@@ -440,16 +413,7 @@ export function createProductsRouter(): Hono {
 	app.delete('/analyses/:id', async (c) => {
 		const user = c.get('user')
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: ErrorCode.UNAUTHORIZED,
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const id = c.req.param('id')

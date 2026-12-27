@@ -1,19 +1,9 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import type {
-	ComposerPort,
-	I2VGenerateOutput,
-	PromptBuilderPort,
-	RemoveBgPort,
-} from '@/domain/media/ports.js'
+import type { ComposerPort, I2VGenerateOutput, RemoveBgPort } from '@/domain/media/ports.js'
 import { PromptBuilder } from '@/infrastructure/media/prompt-builder.js'
 import { PlanTier } from '@1dragon/shared'
 import { describe, expect, it } from 'vitest'
 import { GenerateVideoUseCase } from './generate-video.usecase.js'
 import { QualityControlService } from './quality-control.js'
-
-// ── 실제 이미지 파일 경로 ────────────────────────────────────────────────────
-const TEST_IMAGE_PATH = '/Users/chans/workspace/pilot/zo3/public/fashion-001.png'
 
 // ── Recording Stubs (호출 기록 + 입력값 검증) ────────────────────────────────
 
@@ -115,31 +105,6 @@ function extractTransitions(
 // ── Tests ────────────────────────────────────────────────────────────────────
 
 describe('영상 생성 파이프라인 통합 테스트', () => {
-	// 실제 이미지 파일 존재 여부 확인
-	const imageExists = fs.existsSync(TEST_IMAGE_PATH)
-
-	describe('실제 이미지 파일 검증', () => {
-		it.skipIf(!imageExists)('이미지 파일이 유효한 PNG임을 확인', () => {
-			const buffer = fs.readFileSync(TEST_IMAGE_PATH)
-			// PNG 매직 바이트: 89 50 4E 47
-			expect(buffer[0]).toBe(0x89)
-			expect(buffer[1]).toBe(0x50) // P
-			expect(buffer[2]).toBe(0x4e) // N
-			expect(buffer[3]).toBe(0x47) // G
-			expect(buffer.length).toBeGreaterThan(100_000) // 패션 이미지는 최소 100KB
-		})
-
-		it.skipIf(!imageExists)('이미지를 base64로 인코딩할 수 있음', () => {
-			const buffer = fs.readFileSync(TEST_IMAGE_PATH)
-			const base64 = buffer.toString('base64')
-			expect(base64.length).toBeGreaterThan(0)
-
-			// round-trip 검증
-			const decoded = Buffer.from(base64, 'base64')
-			expect(decoded.equals(buffer)).toBe(true)
-		})
-	})
-
 	describe('PromptBuilder — 실제 FASHION 입력', () => {
 		it('FASHION 카테고리로 4-provider 프롬프트 생성', async () => {
 			const builder = new PromptBuilder()
@@ -192,71 +157,70 @@ describe('영상 생성 파이프라인 통합 테스트', () => {
 	})
 
 	describe('FREE 플랜 파이프라인 (2클립, 워터마크)', () => {
-		it('QUEUED → ANALYZING → GENERATING → COMPOSING → RENDERING_VARIANTS → SUCCEEDED 순서 전이', async () => {
-			const removeBg = new RecordingRemoveBg()
-			const router = new RecordingRouter()
-			const composer = new RecordingComposer()
+		it.each(['file:///fixtures/fashion-001.png', 'https://cdn.test/fashion-001.png'])(
+			'%s 입력으로 QUEUED부터 SUCCEEDED까지 순서대로 진행한다',
+			async (imageUrl) => {
+				const removeBg = new RecordingRemoveBg()
+				const router = new RecordingRouter()
+				const composer = new RecordingComposer()
 
-			const useCase = new GenerateVideoUseCase(
-				new PromptBuilder(),
-				router,
-				composer,
-				removeBg,
-				new QualityControlService(0.5),
-			)
+				const useCase = new GenerateVideoUseCase(
+					new PromptBuilder(),
+					router,
+					composer,
+					removeBg,
+					new QualityControlService(0.5),
+				)
 
-			const imageUrl = imageExists
-				? `file://${TEST_IMAGE_PATH}`
-				: 'https://cdn.test/fashion-001.png'
+				const result = await useCase.execute({
+					jobId: 'pipeline-test-free-001',
+					userId: 'test-user-001',
+					planTier: PlanTier.FREE,
+					isFirstVideo: false,
+					inputImageUrl: imageUrl,
+					stylePreset: 'TRENDY',
+					productCategory: 'FASHION',
+					moods: ['TRENDY'],
+					keywords: ['원피스'],
+					copy: {
+						hook: '스타일 완성',
+						description: '시폰 원피스',
+						cta: '지금 확인',
+					},
+					includeWatermark: true,
+				})
 
-			const result = await useCase.execute({
-				jobId: 'pipeline-test-free-001',
-				userId: 'test-user-001',
-				planTier: PlanTier.FREE,
-				isFirstVideo: false,
-				inputImageUrl: imageUrl,
-				stylePreset: 'TRENDY',
-				productCategory: 'FASHION',
-				moods: ['TRENDY'],
-				keywords: ['원피스'],
-				copy: {
-					hook: '스타일 완성',
-					description: '시폰 원피스',
-					cta: '지금 확인',
-				},
-				includeWatermark: true,
-			})
+				// 상태 전이 순서 검증
+				const transitions = extractTransitions(result.events)
+				expect(transitions).toEqual([
+					'QUEUED→ANALYZING',
+					'ANALYZING→GENERATING',
+					'GENERATING→COMPOSING',
+					'COMPOSING→RENDERING_VARIANTS',
+					'RENDERING_VARIANTS→SUCCEEDED',
+				])
 
-			// 상태 전이 순서 검증
-			const transitions = extractTransitions(result.events)
-			expect(transitions).toEqual([
-				'QUEUED→ANALYZING',
-				'ANALYZING→GENERATING',
-				'GENERATING→COMPOSING',
-				'COMPOSING→RENDERING_VARIANTS',
-				'RENDERING_VARIANTS→SUCCEEDED',
-			])
+				// FREE 플랜: 2 클립
+				expect(router.calls).toHaveLength(2)
+				expect(router.calls[0]?.planTier).toBe(PlanTier.FREE)
 
-			// FREE 플랜: 2 클립
-			expect(router.calls).toHaveLength(2)
-			expect(router.calls[0]?.planTier).toBe(PlanTier.FREE)
+				// 프롬프트가 provider-specific 번들로 전달됨
+				expect(router.calls[0]?.promptType).toBe('object')
 
-			// 프롬프트가 provider-specific 번들로 전달됨
-			expect(router.calls[0]?.promptType).toBe('object')
+				// 워터마크 활성화 확인
+				expect(composer.composeCalls[0]?.watermarkEnabled).toBe(true)
+				expect(composer.composeCalls[0]?.clipCount).toBe(2)
 
-			// 워터마크 활성화 확인
-			expect(composer.composeCalls[0]?.watermarkEnabled).toBe(true)
-			expect(composer.composeCalls[0]?.clipCount).toBe(2)
+				// 배경 제거 호출됨
+				expect(removeBg.calls).toHaveLength(1)
+				expect(removeBg.calls[0]?.imageUrl).toBe(imageUrl)
 
-			// 배경 제거 호출됨
-			expect(removeBg.calls).toHaveLength(1)
-			expect(removeBg.calls[0]?.imageUrl).toBe(imageUrl)
-
-			// 최종 결과
-			expect(result.status).toBe('SUCCEEDED')
-			expect(result.qualityScore).toBeGreaterThan(0)
-			expect(result.job.result?.masterAsset.url).toBe('https://cdn.test/master.mp4')
-		})
+				// 최종 결과
+				expect(result.status).toBe('SUCCEEDED')
+				expect(result.qualityScore).toBeGreaterThan(0)
+				expect(result.job.result?.masterAsset.url).toBe('https://cdn.test/master.mp4')
+			},
+		)
 	})
 
 	describe('STARTER 플랜 파이프라인 (3클립, 워터마크 없음)', () => {

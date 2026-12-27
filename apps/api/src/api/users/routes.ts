@@ -1,5 +1,11 @@
-import { ErrorCode, isErr, isOk } from '@1dragon/shared'
-import { onboardingRequestSchema, updateProfileRequestSchema } from '@1dragon/shared'
+import { UNAUTHORIZED_RESPONSE } from '@/shared/error-utils.js'
+import {
+	ErrorCode,
+	isErr,
+	isOk,
+	onboardingRequestSchema,
+	updateProfileRequestSchema,
+} from '@1dragon/shared'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { requireAuth } from '../../infrastructure/auth/hono-handler.js'
@@ -24,18 +30,8 @@ export function createUsersRouter(): Hono {
 	 */
 	router.get('/me', async (c) => {
 		const user = c.get('user')
-
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: ErrorCode.UNAUTHORIZED,
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		try {
@@ -90,18 +86,8 @@ export function createUsersRouter(): Hono {
 	 */
 	router.patch('/me', async (c) => {
 		const user = c.get('user')
-
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: ErrorCode.UNAUTHORIZED,
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const body = await c.req.json().catch(() => null)
@@ -229,18 +215,8 @@ export function createUsersRouter(): Hono {
 	 */
 	router.post('/me/onboarding', async (c) => {
 		const user = c.get('user')
-
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: ErrorCode.UNAUTHORIZED,
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const body = await c.req.json().catch(() => null)
@@ -382,18 +358,8 @@ export function createUsersRouter(): Hono {
 	 */
 	router.delete('/me', async (c) => {
 		const user = c.get('user')
-
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: 'UNAUTHORIZED',
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const result = await scheduleAccountDeletion(user.id)
@@ -442,18 +408,8 @@ export function createUsersRouter(): Hono {
 	 */
 	router.post('/me/restore', async (c) => {
 		const user = c.get('user')
-
 		if (!user) {
-			return c.json(
-				{
-					success: false,
-					error: {
-						code: 'UNAUTHORIZED',
-						message: 'Authentication required',
-					},
-				},
-				401,
-			)
+			return c.json(UNAUTHORIZED_RESPONSE, 401)
 		}
 
 		const result = await cancelAccountDeletion(user.id)

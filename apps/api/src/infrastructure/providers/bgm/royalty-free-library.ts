@@ -2,7 +2,7 @@ import { PlanTier } from '@1dragon/shared'
 import type { BgmSelectionInput, BgmTrack } from './types.js'
 
 /**
- * 공개 도메인 테스트용 오디오 URL 목록 (SoundHelix - CC0/개발용)
+ * 개발용 SoundHelix 오디오 URL
  * 실제 배포 시 환경 변수 BGM_CDN_BASE_URL 로 자체 CDN 교체 가능
  * 참고: https://www.soundhelix.com/audio-examples
  */
@@ -46,21 +46,20 @@ function getStyle(index: number): Style {
 }
 
 function getSoundHelixUrl(songNum: number): string {
-	const base = process.env['BGM_CDN_BASE_URL'] ?? SOUNDHELIX_BASE
+	const base = process.env.BGM_CDN_BASE_URL ?? SOUNDHELIX_BASE
 	return `${base}/SoundHelix-Song-${songNum}.mp3`
 }
 
 function buildTracks(count: number, tier: PlanTier): BgmTrack[] {
-	return Array.from({ length: count }).map((_, index) => {
-		const trackMeta = SOUNDHELIX_TRACKS[index % SOUNDHELIX_TRACKS.length]
-		const songNum = trackMeta?.songNum ?? (index % 16) + 1
-		const bpm = trackMeta?.bpm ?? 100
-		const durationSec = trackMeta?.durationSec ?? 300
+	return Array.from({ length: count }, (_, index) => {
+		const { songNum, bpm, durationSec } =
+			SOUNDHELIX_TRACKS[index % SOUNDHELIX_TRACKS.length] ?? SOUNDHELIX_TRACKS[0]
+		const mood = getMood(index)
 
 		return {
 			id: `${tier.toLowerCase()}_bgm_${index + 1}`,
-			title: `SoundHelix Song ${songNum} (${getMood(index)})`,
-			mood: getMood(index),
+			title: `SoundHelix Song ${songNum} (${mood})`,
+			mood,
 			style: getStyle(index),
 			bpm,
 			durationSec,
@@ -97,8 +96,15 @@ export class RoyaltyFreeBgmLibrary {
 
 	public selectBestMatch(input: BgmSelectionInput): BgmTrack {
 		const tracks = this.listByTier(input.planTier)
-		const sorted = [...tracks].sort((a, b) => scoreTrack(b, input) - scoreTrack(a, input))
-		const selected = sorted[0]
+		let selected: BgmTrack | undefined
+		let bestScore = Number.NEGATIVE_INFINITY
+		for (const track of tracks) {
+			const score = scoreTrack(track, input)
+			if (!selected || score > bestScore) {
+				selected = track
+				bestScore = score
+			}
+		}
 
 		if (!selected) {
 			throw new Error('No BGM tracks available')

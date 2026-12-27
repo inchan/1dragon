@@ -18,7 +18,7 @@
 		"login_with_kakao": "Continue with Kakao",
 		"login_with_google": "Continue with Google",
 		"login_with_apple": "Continue with Apple",
-		"terms_agreement": "By logging in, you agree to SnapVid's Terms of Service and Privacy Policy."
+		"terms_agreement": "By logging in, you agree to 1Dragon's Terms of Service and Privacy Policy."
 	},
 	"nav": {
 		"home": "Home",
@@ -31,7 +31,7 @@
 			"title": "Tell us about your business",
 			"description": "Enter your store or brand name.",
 			"businessNameLabel": "Business Name",
-			"businessNamePlaceholder": "e.g., SnapVid Store"
+			"businessNamePlaceholder": "e.g., 1Dragon Store"
 		},
 		"step2": {
 			"title": "Select your selling platform",

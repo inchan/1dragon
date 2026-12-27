@@ -1,7 +1,6 @@
 import type {
 	ConceptCandidate,
 	CreativeContext,
-	FashionMessageSpineId,
 	PhotoConditionedStorylineType,
 	PhotoScenarioWrapper,
 	ProductImageDiagnosis,
@@ -419,7 +418,6 @@ function mapStorylineTypeToConceptFamily(
 			return 'LIFESTYLE_DEMO'
 		case 'ROUTINE_TO_LOOK_PAYOFF':
 			return 'ROUTINE_STORY'
-		case 'QUESTION_PROOF_PAYOFF':
 		default:
 			return /댓글|취향|선택/i.test([brief.hook, brief.cta].join(' '))
 				? 'COMMENT_CHALLENGE'
@@ -558,7 +556,6 @@ function buildCandidateTemplate(
 			return buildLookbookCandidate(input)
 		case 'ROUTINE_TO_LOOK_PAYOFF':
 			return buildRoutineCandidate(input)
-		case 'QUESTION_PROOF_PAYOFF':
 		default:
 			return buildQuestionProofCandidate(input)
 	}

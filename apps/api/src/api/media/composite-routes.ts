@@ -1,9 +1,9 @@
 import type { GenerateModelImageUseCase } from '@/application/model-persona/generate-model-image.usecase.js'
 import { logger } from '@/infrastructure/logging/index.js'
+import { UNAUTHORIZED_RESPONSE } from '@/shared/error-utils.js'
 import { ErrorCode } from '@1dragon/shared'
 import { Hono } from 'hono'
 import {
-	UNAUTHORIZED_RESPONSE,
 	buildDefaultImagenPromptTemplate,
 	mapFieldErrors,
 	modelCompositeBodySchema,

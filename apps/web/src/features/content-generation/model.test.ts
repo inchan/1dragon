@@ -14,8 +14,12 @@ describe('content-generation model helpers', () => {
 		const selected = selectCopyVariantById(variants, 'copy-2')
 		const fallback = selectCopyVariantById(variants, 'unknown')
 
-		expect(selected.id).toBe('copy-2')
-		expect(fallback.id).toBe('copy-1')
+		expect(selected?.id).toBe('copy-2')
+		expect(fallback?.id).toBe('copy-1')
+	})
+
+	it('returns no selection when there are no variants', () => {
+		expect(selectCopyVariantById([], 'copy-1')).toBeUndefined()
 	})
 
 	it('clamps narration speed in valid range', () => {

@@ -190,7 +190,7 @@ describe('content/entities', () => {
 
 		it('validates last slide must be CTA role', () => {
 			const slides = makeSlides(6).map(
-				(s, i) =>
+				(_, i) =>
 					new Slide({
 						index: i,
 						role: i === 0 ? 'HOOK' : 'DISCOVERY',

@@ -11,8 +11,6 @@ type RegenerationPanelProps = {
 }
 
 export function RegenerationPanel(props: RegenerationPanelProps): JSX.Element {
-	const hasCandidate = Boolean(props.candidateVideoUrl)
-
 	return (
 		<Card>
 			<CardHeader>
@@ -31,36 +29,34 @@ export function RegenerationPanel(props: RegenerationPanelProps): JSX.Element {
 					<p className="text-sm text-muted-foreground">남은 횟수: {props.remainingAttempts} / 5</p>
 				</div>
 
-				{hasCandidate && (
-					<div className="grid gap-3 md:grid-cols-2">
-						<div className="space-y-1">
-							<p className="text-xs font-medium">이전 버전</p>
-							<video
-								className="w-full rounded border"
-								src={props.previousVideoUrl ?? undefined}
-								controls
-							/>
+				{props.candidateVideoUrl && (
+					<>
+						<div className="grid gap-3 md:grid-cols-2">
+							{[
+								{ label: '이전 버전', src: props.previousVideoUrl },
+								{ label: '새 버전', src: props.candidateVideoUrl },
+							].map(({ label, src }) => (
+								<div key={label} className="space-y-1">
+									<p className="text-xs font-medium">{label}</p>
+									<video
+										className="w-full rounded border"
+										src={src ?? undefined}
+										controls
+										muted
+										aria-label={label}
+									/>
+								</div>
+							))}
 						</div>
-						<div className="space-y-1">
-							<p className="text-xs font-medium">새 버전</p>
-							<video
-								className="w-full rounded border"
-								src={props.candidateVideoUrl ?? undefined}
-								controls
-							/>
+						<div className="flex flex-wrap gap-2">
+							<Button type="button" onClick={props.onAccept}>
+								이 영상 사용하기
+							</Button>
+							<Button type="button" variant="outline" onClick={props.onDiscard}>
+								이전 영상으로 돌아가기
+							</Button>
 						</div>
-					</div>
-				)}
-
-				{hasCandidate && (
-					<div className="flex flex-wrap gap-2">
-						<Button type="button" onClick={props.onAccept}>
-							이 영상 사용하기
-						</Button>
-						<Button type="button" variant="outline" onClick={props.onDiscard}>
-							이전 영상으로 돌아가기
-						</Button>
-					</div>
+					</>
 				)}
 			</CardContent>
 		</Card>

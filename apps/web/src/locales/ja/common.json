@@ -18,7 +18,7 @@
 		"login_with_kakao": "Kakaoで続ける",
 		"login_with_google": "Googleで続ける",
 		"login_with_apple": "Appleで続ける",
-		"terms_agreement": "ログインすることで、SnapVidの利用規約とプライバシーポリシーに同意したものとみなされます。"
+		"terms_agreement": "ログインすることで、1Dragonの利用規約とプライバシーポリシーに同意したものとみなされます。"
 	},
 	"nav": {
 		"home": "ホーム",
@@ -31,7 +31,7 @@
 			"title": "ビジネス情報を教えてください",
 			"description": "店舗またはブランド名を入力してください。",
 			"businessNameLabel": "ビジネス名",
-			"businessNamePlaceholder": "例: SnapVidストア"
+			"businessNamePlaceholder": "例: 1Dragonストア"
 		},
 		"step2": {
 			"title": "販売プラットフォームを選択してください",

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../features/auth'
 
 export function LoginPage(): JSX.Element {
-	const { t } = useTranslation('common')
+	const { t } = useTranslation()
 	const navigate = useNavigate()
 	const { isAuthenticated, isLoading, signIn } = useAuth()
 
@@ -29,7 +29,7 @@ export function LoginPage(): JSX.Element {
 		<div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
 			<div className="w-full max-w-md space-y-8 rounded-xl bg-white p-8 shadow-lg">
 				<div className="text-center">
-					<h1 className="text-2xl font-bold text-gray-900">SnapVid</h1>
+					<h1 className="text-2xl font-bold text-gray-900">1Dragon</h1>
 					<p className="mt-2 text-gray-600">{t('auth.login')}</p>
 				</div>
 
@@ -72,7 +72,14 @@ export function LoginPage(): JSX.Element {
 
 function KakaoIcon(): JSX.Element {
 	return (
-		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<svg
+			aria-hidden="true"
+			width="20"
+			height="20"
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+		>
 			<path
 				d="M12 2C6.48 2 2 5.58 2 10c0 2.63 1.64 4.96 4.17 6.44-.18.66-.65 2.16-.75 2.5-.12.4.15.39.31.29.13-.08 2.1-1.42 2.94-2.01.72.2 1.49.31 2.28.31h.01c.04 0 .08 0 .12-.01C11.03 20.87 11.5 21 12 21c5.52 0 10-3.58 10-8s-4.48-8-10-8z"
 				fill="#FEE500"
@@ -87,7 +94,13 @@ function KakaoIcon(): JSX.Element {
 
 function GoogleIcon(): JSX.Element {
 	return (
-		<svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+		<svg
+			aria-hidden="true"
+			width="20"
+			height="20"
+			viewBox="0 0 24 24"
+			xmlns="http://www.w3.org/2000/svg"
+		>
 			<path
 				d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
 				fill="#4285F4"
@@ -111,6 +124,7 @@ function GoogleIcon(): JSX.Element {
 function AppleIcon(): JSX.Element {
 	return (
 		<svg
+			aria-hidden="true"
 			width="20"
 			height="20"
 			viewBox="0 0 24 24"

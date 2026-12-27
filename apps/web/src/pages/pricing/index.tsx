@@ -16,16 +16,18 @@ import {
 	Input,
 	Label,
 } from '@1dragon/ui'
-import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 
-export const Route = createFileRoute('/pricing/')({
-	component: PricingPage,
-})
+const PAYMENT_METHODS = [
+	{ id: 'KAKAOPAY', label: '카카오페이' },
+	{ id: 'TOSSPAY', label: '토스페이' },
+	{ id: 'CARD', label: '신용카드' },
+] as const
 
-function PricingPage(): React.JSX.Element {
+export function PricingPage(): React.JSX.Element {
 	const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY')
-	const [paymentMethod, setPaymentMethod] = useState<'KAKAOPAY' | 'TOSSPAY' | 'CARD'>('KAKAOPAY')
+	const [paymentMethod, setPaymentMethod] =
+		useState<(typeof PAYMENT_METHODS)[number]['id']>('KAKAOPAY')
 	const [paymentKey, setPaymentKey] = useState('test_payment_key')
 	const [orderId, setOrderId] = useState(`order_${Date.now()}`)
 
@@ -116,29 +118,22 @@ function PricingPage(): React.JSX.Element {
 					<CardDescription>카카오페이/토스페이/신용카드 결제 승인 API 연동</CardDescription>
 				</CardHeader>
 				<CardContent className="grid gap-4 md:grid-cols-2">
-					<div className="space-y-2">
-						<Label>결제 수단</Label>
+					<fieldset className="space-y-2">
+						<legend className="text-sm font-medium">결제 수단</legend>
 						<div className="flex gap-2">
-							<Button
-								variant={paymentMethod === 'KAKAOPAY' ? 'default' : 'outline'}
-								onClick={() => setPaymentMethod('KAKAOPAY')}
-							>
-								카카오페이
-							</Button>
-							<Button
-								variant={paymentMethod === 'TOSSPAY' ? 'default' : 'outline'}
-								onClick={() => setPaymentMethod('TOSSPAY')}
-							>
-								토스페이
-							</Button>
-							<Button
-								variant={paymentMethod === 'CARD' ? 'default' : 'outline'}
-								onClick={() => setPaymentMethod('CARD')}
-							>
-								신용카드
-							</Button>
+							{PAYMENT_METHODS.map(({ id, label }) => (
+								<Button
+									key={id}
+									type="button"
+									aria-pressed={paymentMethod === id}
+									variant={paymentMethod === id ? 'default' : 'outline'}
+									onClick={() => setPaymentMethod(id)}
+								>
+									{label}
+								</Button>
+							))}
 						</div>
-					</div>
+					</fieldset>
 					<div className="space-y-2">
 						<Label htmlFor="paymentKey">Payment Key</Label>
 						<Input

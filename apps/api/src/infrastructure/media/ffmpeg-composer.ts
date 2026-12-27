@@ -10,12 +10,7 @@ export const WATERMARK_POSITION_EXPRESSION = 'x=W-tw-40:y=H-th-60'
 export const FADE_IN_DURATION_SEC = 0.5
 
 function estimateDuration(input: ComposeClipInput): number {
-	const clipCount = input.backgroundClipUrls.length
-	if (clipCount <= 2) {
-		return 15
-	}
-
-	return 30
+	return input.backgroundClipUrls.length <= 2 ? 15 : 30
 }
 
 export function buildFilterGraph(input: ComposeClipInput): string {
@@ -55,9 +50,7 @@ export class FFmpegComposer implements ComposerPort {
 			throw new Error('No valid background clip URL available')
 		}
 
-		const filterGraph = buildFilterGraph(input)
 		const durationSec = estimateDuration(input)
-		const outputUrl = primaryClipUrl
 
 		this.logger.info(
 			{
@@ -70,7 +63,7 @@ export class FFmpegComposer implements ComposerPort {
 		)
 
 		return {
-			masterVideoUrl: outputUrl,
+			masterVideoUrl: primaryClipUrl,
 			durationSec,
 			width: DEFAULT_RESOLUTION.width,
 			height: DEFAULT_RESOLUTION.height,

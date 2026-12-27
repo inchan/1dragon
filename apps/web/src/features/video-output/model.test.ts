@@ -7,6 +7,14 @@ describe('video-output model', () => {
 		expect(fileName).toBe('미니멀_원피스_tiktok_20260213.mp4')
 	})
 
+	it('uses one download name for blank and missing product names', () => {
+		for (const name of [undefined, '   ']) {
+			expect(formatVideoFileName(name, 'youtube_shorts', new Date(2026, 1, 13))).toBe(
+				'1dragon_product_shorts_20260213.mp4',
+			)
+		}
+	})
+
 	it('returns safe-zone pixels by platform', () => {
 		expect(resolveSafeZone('tiktok')).toEqual({ top: 150, bottom: 270 })
 		expect(resolveSafeZone('youtube_shorts')).toEqual({ top: 100, bottom: 200 })

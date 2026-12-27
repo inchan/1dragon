@@ -76,6 +76,23 @@ describe('seller catalog import', () => {
 		expect(original.manifest.salePrice).toBe(4900)
 		expect(output).toEqual(await Promise.all(sample.images.map((i) => read(i.file))))
 	})
+	it('reads each file once per import and reuses identical content across filenames', async () => {
+		const { repo, store, read } = fixture()
+		const reader = vi.fn(read)
+		const put = vi.spyOn(store, 'put')
+		const input = {
+			...sample,
+			images: [...sample.images, { role: 'additional', file: 'alias.png' }],
+		}
+		const result = await ingest(input, reader, store, repo)
+		expect(reader.mock.calls.flat()).toEqual(['cover.png', 'long.png', 'alias.png'])
+		expect(put).toHaveBeenCalledTimes(2)
+		const record = await repo.get(result.snapshotId)
+		expect(record?.placements.map((p) => p.position)).toEqual([0, 1, 2, 3, 4])
+		expect(record?.placements[4]?.asset).toBe(record?.placements[0]?.asset)
+		await ingest(input, reader, store, repo)
+		expect(reader).toHaveBeenCalledTimes(6)
+	})
 	it('keeps failed positions, retries with a new version and rejects corrupted stored bytes', async () => {
 		const { files, repo, store, read } = fixture()
 		const partial = await ingest(
@@ -114,7 +131,9 @@ describe('seller catalog import', () => {
 		const damaged = (await read('long.png')).subarray(0, 50)
 		const partial = await ingest(sample, async () => damaged, store, repo)
 		expect(partial.status).toBe('PARTIAL')
-		expect(partial.failures[0]?.error).toBe('INVALID_IMAGE')
+		expect(partial.failures).toEqual(
+			sample.images.map((_, position) => ({ position, error: 'INVALID_IMAGE' })),
+		)
 		const offline = await ingest(
 			sample,
 			read,
@@ -128,13 +147,17 @@ describe('seller catalog import', () => {
 		)
 		expect(offline.failures[0]?.error).toBe('WRITE_FAILED')
 	})
-	it('rejects undeclared fields, missing option references and negative prices before writing', async () => {
+	it('rejects invalid metadata, URLs and missing option or license references before writing', async () => {
 		const { read, repo, store } = fixture()
 		const put = vi.spyOn(store, 'put')
 		for (const wrong of [
 			{ token: 'not metadata' },
 			{ images: [{ role: 'option', file: 'a', optionId: 'unknown' }] },
 			{ salePrice: -1 },
+			{ url: 'invalid' },
+			{ url: 'file:///example' },
+			{ url: 'https://user:password@example.com' },
+			{ images: [{ role: 'thumbnail', file: 'cover.png', rights: 'licensed' }] },
 		]) {
 			await expect(ingest({ ...sample, ...wrong }, read, store, repo)).rejects.toThrow()
 		}

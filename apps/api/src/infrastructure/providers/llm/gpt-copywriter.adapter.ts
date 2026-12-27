@@ -46,8 +46,8 @@ function buildVariant(input: CopyGenerationInput, index: number, tone: CopyTone)
 	]
 	const bodyBase = [
 		`${keywords} 포인트를 살려 실사용 장면에 자연스럽게 어울립니다.`,
-		`짧은 숏폼에서도 특징이 바로 전달되도록 구성했습니다.`,
-		`상품의 핵심 장점을 중심으로 구매 전환에 맞춘 문장을 제공합니다.`,
+		'짧은 숏폼에서도 특징이 바로 전달되도록 구성했습니다.',
+		'상품의 핵심 장점을 중심으로 구매 전환에 맞춘 문장을 제공합니다.',
 	]
 
 	const toneSuffix =

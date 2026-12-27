@@ -9,14 +9,9 @@ import {
 	Input,
 	Label,
 } from '@1dragon/ui'
-import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProfile, useUpdateProfile } from './hooks'
-
-export const Route = createFileRoute('/settings/profile/')({
-	component: ProfileSettingsPage,
-})
 
 interface FormData {
 	name: string
@@ -28,7 +23,7 @@ interface FormErrors {
 	avatarUrl?: string
 }
 
-function ProfileSettingsPage(): React.JSX.Element {
+export function ProfileSettingsPage(): React.JSX.Element {
 	const { t } = useTranslation()
 	const { data: profile, isLoading, error } = useProfile()
 	const updateProfile = useUpdateProfile({

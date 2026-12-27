@@ -13,7 +13,7 @@ function digest(value: Buffer | string): string {
 	return createHash('sha256').update(value).digest('hex')
 }
 
-async function inspect(data: Buffer): Promise<CatalogAsset> {
+async function inspect(data: Buffer, sha256: string): Promise<CatalogAsset> {
 	const image = sharp(data, { limitInputPixels: 80_000_000, failOn: 'warning' })
 	const { width, height, format, pages } = await image.metadata()
 	if (!width || !height || !['jpeg', 'png', 'webp'].includes(format) || (pages ?? 1) !== 1) {
@@ -21,7 +21,6 @@ async function inspect(data: Buffer): Promise<CatalogAsset> {
 	}
 	// Decode pixels to reject truncated files. Keep the exact input, never the preview.
 	await image.resize(1, 1).raw().toBuffer()
-	const sha256 = digest(data)
 	return {
 		sha256,
 		key: `catalog/${sha256}`,
@@ -34,27 +33,30 @@ async function inspect(data: Buffer): Promise<CatalogAsset> {
 
 type Reader = (file: string) => Promise<Buffer>
 
+type FileResult = Omit<CatalogPlacement, 'position'>
+
 async function collect(
-	position: number,
 	file: string,
 	read: Reader,
 	store: AssetStore,
-	seen: Set<string>,
-): Promise<CatalogPlacement> {
+	byDigest: Map<string, CatalogAsset>,
+): Promise<FileResult> {
 	let error = 'READ_FAILED'
 	try {
 		const data = await read(file)
 		error = 'INVALID_IMAGE'
-		const asset = await inspect(data)
-		if (!seen.has(asset.key)) {
+		const sha256 = digest(data)
+		let asset = byDigest.get(sha256)
+		if (!asset) {
+			asset = await inspect(data, sha256)
 			error = 'WRITE_FAILED'
 			await store.put(asset.key, data, asset.mime)
-			seen.add(asset.key)
+			byDigest.set(sha256, asset)
 		}
-		return { position, asset, error: null }
+		return { asset, error: null }
 	} catch {
 		// Store only stage codes. The original exception can include local paths or credentials.
-		return { position, error, asset: null }
+		return { error, asset: null }
 	}
 }
 
@@ -89,11 +91,14 @@ export async function ingest(
 	repo: CatalogRepository,
 ): Promise<ImportSummary> {
 	const manifest = catalogManifestSchema.parse(input)
-	const seen = new Set<string>()
+	// Cache only metadata within this import. A retry reads the bundle afresh.
+	const byFile = new Map<string, FileResult>()
+	const byDigest = new Map<string, CatalogAsset>()
 	const placements: CatalogPlacement[] = []
-	// Bound memory for long images. Never retain all of a listing's buffers together.
-	for (const [position, image] of manifest.images.entries()) {
-		placements.push(await collect(position, image.file, read, store, seen))
+	for (const [position, { file }] of manifest.images.entries()) {
+		const result = byFile.get(file) ?? (await collect(file, read, store, byDigest))
+		byFile.set(file, result)
+		placements.push({ position, ...result })
 	}
 	const failures = placements.flatMap(({ position, error }) => (error ? [{ position, error }] : []))
 	const issues = checkManifest(manifest)

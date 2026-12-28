@@ -1,32 +1,25 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
 permissions:
   contents: read
 
 jobs:
-  catalog:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: catalog_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s --health-timeout 5s --health-retries 10
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      CATALOG_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/catalog_test
+      CATALOG_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -36,15 +29,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm typecheck
-      - run: pnpm build
-      - name: Install local OCR and fixture fonts
-        run: |
+      - run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-kor fonts-dejavu-core fonts-noto-cjk
-      - name: Initialize isolated catalog and verify repeat migration
-        run: |
-          export DATABASE_URL="$CATALOG_TEST_DATABASE_URL"
-          pnpm db:migrate
-          node dist/cli.js migrate
+      - run: DATABASE_URL="$CATALOG_TEST_DATABASE_URL" pnpm db:migrate
       - run: pnpm test

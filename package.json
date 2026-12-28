@@ -1,29 +1,23 @@
 {
-	"name": "1dragon",
-	"private": true,
-	"type": "module",
-	"packageManager": "pnpm@9.15.0",
-	"engines": { "node": ">=20" },
-	"scripts": {
-		"catalog": "node --import tsx src/cli.ts",
-		"db:migrate": "node --import tsx src/cli.ts migrate",
-		"typecheck": "tsc --noEmit",
-		"build": "tsc -p tsconfig.build.json",
-		"test": "vitest run",
-		"check": "biome check ."
-	},
-	"dependencies": {
-		"drizzle-orm": "0.45.1",
-		"pg": "8.18.0",
-		"sharp": "0.34.5",
-		"zod": "3.25.76"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "1.9.4",
-		"@types/node": "22.19.11",
-		"@types/pg": "8.16.0",
-		"tsx": "4.21.0",
-		"typescript": "5.9.3",
-		"vitest": "3.2.4"
-	}
+  "name": "1dragon",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "catalog": "node src/cli.ts",
+    "db:migrate": "node src/cli.ts migrate",
+    "check": "tsc --noEmit",
+    "test": "node --test test.ts"
+  },
+  "dependencies": {
+    "pg": "8.18.0",
+    "sharp": "0.34.5",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.11",
+    "@types/pg": "8.16.0",
+    "typescript": "5.9.3"
+  }
 }

@@ -1,7 +1,10 @@
 import { execFile } from 'node:child_process'
 import sharp from 'sharp'
+import type { Client } from 'pg'
+import { load } from './db.ts'
+import { verified, type Asset } from './files.ts'
 
-export type OcrResult = {
+type OcrResult = {
 	text: string
 	words: {
 		text: string
@@ -44,7 +47,7 @@ function tesseract(
 	})
 }
 
-export async function engineId(): Promise<string> {
+async function engineId(): Promise<string> {
 	const lang = language()
 	const installed = (await tesseract(['--list-langs'])).split(/\r?\n/)
 	if (!lang.split('+').every((code) => installed.includes(code))) {
@@ -89,11 +92,8 @@ export async function recognize(bytes: Buffer): Promise<OcrResult> {
 		}
 	}
 	return {
-		text: strips
-			.map((strip) => strip.text)
-			.filter(Boolean)
-			.join('\n'),
-		words: strips.flatMap((strip) => strip.words),
+		text: strips.map(strip => strip.text).join('\n'),
+		words: strips.flatMap(strip => strip.words),
 	}
 }
 
@@ -124,10 +124,59 @@ function parseStrip(tsv: string, offset: number, start: number, end: number): Oc
 		}
 	}
 	return {
-		text: lines
-			.filter((line) => line.length)
-			.map((line) => line.join(' '))
-			.join('\n'),
+		text: lines.filter(line => line.length).map(line => line.join(' ')).join('\n'),
 		words,
+	}
+}
+
+async function extractOne(db: Client, root: string, asset: Asset, engine: string) {
+	const { sha256 } = asset
+	const bytes = await verified(root, asset).catch(() => null)
+	if (!bytes) return { sha256, text: null, error: 'INVALID_ASSET' }
+
+	const key = [sha256, engine]
+	const readText = async () => (await db.query<{ text: string }>(
+		'SELECT text FROM catalog_ocr WHERE sha256=$1 AND engine=$2', key)).rows[0]?.text
+	const detail = (text: string) => ({ sha256, text, error: text.trim() ? null : 'NO_TEXT' })
+	const cached = await readText()
+	if (cached !== undefined) return detail(cached)
+
+	// Only one CLI process should recognize a new image for this engine.
+	const lock = [sha256 + engine]
+	await db.query('SELECT pg_advisory_lock(hashtextextended($1, 0))', lock)
+	try {
+		const existing = await readText()
+		if (existing !== undefined) return detail(existing)
+		const result = await recognize(bytes).catch(() => null)
+		if (!result) return { sha256, text: null, error: 'OCR_FAILED' }
+		await db.query(`INSERT INTO catalog_ocr(sha256, engine, text, words)
+			VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+			[...key, result.text, JSON.stringify(result.words)])
+		return detail(result.text)
+	} finally {
+		await db.query('SELECT pg_advisory_unlock(hashtextextended($1, 0))', lock)
+	}
+}
+
+export async function extractDetails(db: Client, root: string, snapshotId: string) {
+	const { placements, manifest, status } = await load(db, snapshotId)
+	const details = []
+	const seen = new Map<string, Awaited<ReturnType<typeof extractOne>>>()
+	let engine: string | null = null
+	for (const { position, asset, error } of placements) {
+		if (manifest.images[position]?.role !== 'detail') continue
+		if (!asset) {
+			details.push({ position, sha256: null, text: null, error })
+			continue
+		}
+		engine ??= await engineId()
+		const result = seen.get(asset.sha256) ?? await extractOne(db, root, asset, engine)
+		seen.set(asset.sha256, result)
+		details.push({ position, ...result })
+	}
+	return {
+		snapshotId, engine, details,
+		status: details.some(d => d.error) ? 'PARTIAL' : status,
+		detailText: manifest.detailText ?? null,
 	}
 }

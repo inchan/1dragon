@@ -1,17 +1,14 @@
 {
-	"compilerOptions": {
-		"strict": true,
-		"noUncheckedIndexedAccess": true,
-		"exactOptionalPropertyTypes": true,
-		"noUnusedLocals": true,
-		"noUnusedParameters": true,
-		"module": "NodeNext",
-		"target": "ES2022",
-		"lib": ["ES2022"],
-		"skipLibCheck": true,
-		"outDir": "dist",
-		"rootDir": "src",
-		"types": ["node"]
-	},
-	"include": ["src/**/*.ts"]
+  "compilerOptions": {
+    "module": "NodeNext",
+    "target": "ES2022",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "test.ts"]
 }

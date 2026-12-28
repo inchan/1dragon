@@ -1,40 +1,23 @@
 {
-	"name": "1dragon",
-	"private": true,
-	"packageManager": "pnpm@9.15.0",
-	"engines": {
-		"node": ">=20.0.0",
-		"pnpm": ">=9.15.0"
-	},
-	"scripts": {
-		"build": "turbo run build",
-		"dev": "turbo run dev",
-		"lint": "turbo run lint",
-		"test": "turbo run test",
-		"typecheck": "turbo run typecheck",
-		"format": "biome format .",
-		"format:check": "biome check .",
-		"e2e": "turbo run e2e",
-		"media:smoke:image": "pnpm --filter @1dragon/api smoke:gemini:image",
-		"media:smoke:composite": "pnpm --filter @1dragon/api smoke:gemini:composite",
-		"media:smoke:video": "pnpm --filter @1dragon/api smoke:gemini:video",
-		"media:smoke:shortform": "bash tooling/gemini-shortform-test-flow.sh",
-		"media:review:gemini": "bash tooling/gemini-video-review-loop.sh",
-		"media:validate": "node tooling/validate-media.mjs",
-		"media:validate:latest": "node tooling/validate-media.mjs --latest",
-		"media:loop": "node tooling/media-feedback-loop.mjs",
-		"media:loop:latest": "node tooling/media-feedback-loop.mjs --iterations 3",
-		"media:research-loop": "pnpm --filter @1dragon/api loop:research"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "^1.9.4",
-		"turbo": "^2.4.0"
-	},
-	"dependencies": {
-		"@tanstack/react-query": "^5.0.0",
-		"@tanstack/react-router": "^1.159.5",
-		"@tanstack/router-devtools": "^1.159.5",
-		"better-auth": "^1.4.18",
-		"class-variance-authority": "^0.7.1"
-	}
+  "name": "1dragon",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "catalog": "node src/cli.ts",
+    "db:migrate": "node src/cli.ts migrate",
+    "check": "tsc --noEmit",
+    "test": "node --test test.ts"
+  },
+  "dependencies": {
+    "pg": "8.18.0",
+    "sharp": "0.34.5",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.11",
+    "@types/pg": "8.16.0",
+    "typescript": "5.9.3"
+  }
 }
